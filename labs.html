@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1">
+<title>TauTech · Laboratórios</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f5fa;color:#192c45;font:16px/1.5 system-ui;margin:auto;max-width:1370px;padding:0 3.5% 40px}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+header{padding:17px 0;border-bottom:1px solid #cdd9e7}
+a{font-weight:700;text-decoration:none;color:#4344ac}header a{color:#162942;font-size:19px}
+header b{background:#5143c8;padding:1px 10px;font:bold 28px Georgia;border-radius:10px;color:white;margin-right:7px}
+main{margin:24px 0}h1{font-size:clamp(26px,3.5vw,43px);letter-spacing:-1.2px;line-height:1.15;margin:8px 0 12px}
+h2{font-size:19px;margin:0 0 10px}p{margin:8px 0 14px}
+small,.tag{font:bold 12px/1.5 monospace;color:#5144b5;letter-spacing:1.4px;text-transform:uppercase}
+button,input,select,textarea{font:inherit;accent-color:#5349cd;max-width:100%}
+button,input:not([type=range]),select{background:white;color:#19344c;padding:10px 13px;border:1px solid #c6d6e7;border-radius:10px;font-weight:650}
+input[type=range]{display:block;width:100%;margin:8px 0}input[type=color]{padding:2px!important;height:43px;width:74px}
+button,select,summary{cursor:pointer}button:hover{border-color:#5143c8}button[aria-pressed=true],.primary{background:#5143c8;color:white}
+button:disabled{opacity:.48;cursor:default}:focus-visible{outline:3px solid #fc9828;outline-offset:3px}
+.panel,.notes{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(305px,1fr);gap:16px;margin:16px 0}
+.notes{grid-template-columns:1fr 1fr}
+section{background:white;border:1px solid #dce5f0;padding:19px;border-radius:19px;min-width:0}
+#stage{background:radial-gradient(ellipse at 60% 10%,#20425e,#0e2038 85%);color:#eef8ff;display:flex;flex-direction:column;justify-content:space-between}
+#stage small{color:#99efcf}#picture{margin:14px 0;overflow:auto}
+#caption{padding:12px 14px;background:#07182888;border-radius:12px;border-left:4px solid #8feaca}
+#tools{display:flex;align-items:center;flex-wrap:wrap;gap:8px}#tools label{width:100%;font-weight:650;font-size:15px}
+svg{display:block;width:100%;font:600 16px system-ui}
+pre,code{font:14px/1.55 monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#173a5b;background:#eff4fa;border-radius:12px;padding:13px;margin-bottom:0}
+summary{font-weight:700;color:#41439d}details{margin:10px 0}
+#answers{display:flex;gap:8px;flex-wrap:wrap}output{display:block;margin-top:12px;font-weight:600;color:#424694}
+nav{margin-top:26px}#picture table{border-collapse:separate;border-spacing:3px;text-align:left;width:100%;font-size:15px}
+td,th{padding:6px 9px;border-radius:5px;background:#284765}th{color:#a5efdf}tr.lit td{color:#0d253a;background:#ffdc8b}
+.split{display:flex;gap:12px;flex-wrap:wrap}.split>div{flex:1;min-width:150px}
+#picture .pill{background:#324f6d;padding:7px 10px;border-radius:7px;display:inline-block;margin:3px 4px 3px 0}
+#picture .hot{background:#ffdb86;color:#162e47}
+#picture .page{min-height:190px;border-radius:12px;background:white;color:#223a51;position:relative;overflow:hidden}
+#picture .page strong{display:block;background:#d1dfed;padding:7px 14px;font:14px monospace}
+#picture .page button{font-size:18px}
+@keyframes appear{from{opacity:.15;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@keyframes pulse{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:no-preference){.arrive{animation:appear .35s ease-out}.pulse{animation:pulse .8s linear infinite}}
+@media(max-width:850px){.panel,.notes{grid-template-columns:1fr}section{padding:14px}header select{max-width:56%}#tools button{font-size:14px}}
+@media(max-width:540px){#picture svg{min-width:460px}#picture{scrollbar-color:#9ddccd #223b55}#stage:after{content:"Se necessário, deslize a figura para os lados.";font-size:12px;color:#bdcde1;margin-top:9px}}
+</style>
+<header><a href="./#inicio"><b>τ</b>TauTech · Início</a><select aria-label="Laboratório" id=menu></select></header>
+<main>
+<small id=area></small><h1 id=title></h1><p id=intro></p>
+<div class=panel>
+<section id=stage><div class=row><small id=label></small><small id=status></small></div><div id=picture></div><div id=caption aria-live=polite></div></section>
+<section><div class=row><h2>Experimente</h2><button id=restart>↺ Reiniciar</button></div><p id=task></p><div id=tools></div><pre id=read></pre></section>
+</div>
+<div class=notes><section><h2>Por que funciona?</h2><p id=why></p><details><summary>Aprofundar</summary><p id=deep></p><a id=ref>Referência para estudo ↗</a></details></section>
+<section><h2>Faça uma previsão</h2><p id=q></p><div id=answers></div><output id=feedback aria-live=polite></output></section></div>
+<nav><a id=prev></a><a id=next></a></nav>
+</main>
+<script>
+// Funções de cálculo independentes da visualização
+function schedule(jobs,policy,q){
+ const queue=jobs.map((t,i)=>({t,i})),ticks=[],end=[]
+ if(policy==='SJF')queue.sort((a,b)=>a.t-b.t)
+ while(queue.length){
+  const job=queue.shift()
+  const slice=policy==='RR'?Math.min(q,job.t):job.t
+  for(let k=0;k<slice;k++)ticks.push(job.i)
+  job.t-=slice
+  if(job.t)queue.push(job)
+  else end[job.i]=ticks.length
+ }
+ return {ticks,end,wait:end.map((v,i)=>v-jobs[i])}
+}
+const students=[[1,'Lia'],[2,'Beto'],[3,'Nina']]
+function joinRows(left,extra){
+ const grades=[[1,80],[1,90],[2,65]]
+ if(extra)grades.push([3,74])
+ const rows=students.flatMap(([id,name])=>{
+  const matches=grades.filter(([key])=>key===id)
+  return matches.length?matches.map(([,v])=>[id,name,v]):left?[[id,name,null]]:[]
+ })
+ return {rows,grades}
+}
+function adder(a,b,c){
+ const x=a^b,y=a&b,z=x&c
+ return {x,y,z,sum:x^c,carry:y|z}
+}
+function search(values,goal,binary){
+ let l=0,r=values.length-1
+ const history=[]
+ while(l<=r){
+  const m=binary?Math.floor((l+r)/2):l
+  history.push({l,r,m})
+  if(values[m]===goal)break
+  if(binary&&values[m]>goal)r=m-1
+  else l=m+1
+ }
+ return history
+}
+const points=[[1,2],[2,3],[3,5],[4,5],[5,7]]
+function fit(w,b,rate){
+ let dw=0,db=0,cost=0
+ for(const [x,y] of points){
+  const diff=w*x+b-y
+  dw+=diff*x;db+=diff;cost+=diff*diff
+ }
+ return {w:w-2*rate*dw/points.length,b:b-2*rate*db/points.length,cost:cost/points.length}
+}
+function packetPath(remote,cached){
+ const dest=remote?['Roteador','Servidor remoto']:['Servidor local']
+ return ['Navegador',...(cached?[]:['Consulta DNS','Resposta DNS']),'Switch',...dest,'Resposta','Navegador']
+}
+const $=selector=>document.querySelector(selector)
+const mint='#91f1d0',gold='#ffda84',ice='#dbeefa',blue='#87bafb',pink='#f8a6b8',ink='#112940'
+const colors=[mint,gold,blue,pink]
+const svg=(body,h=340)=>`<svg viewBox="0 0 620 ${h}" role="img" aria-label="${$('#label').textContent}"><defs><pattern id="grid" width="31" height="31" patternUnits="userSpaceOnUse"><path d="M31 0H0V31" fill="none" stroke="#cff" opacity=".065"/></pattern><linearGradient id="steel" x2="0" y2="1"><stop stop-color="#ebf8ff"/><stop offset="1" stop-color="#7597b5"/></linearGradient></defs><rect width="620" height="${h}" fill="url(#grid)"/>${body}</svg>`
+const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const txt=(x,y,t,color=ice,size=16)=>`<text text-anchor="middle" x="${x}" y="${y}" fill="${color}" font-size="${size}">${esc(t)}</text>`
+const rect=(x,y,w,h,color,r=9)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${color}"/>`
+const dot=(x,y,r,color)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/>`
+const wire=(d,on=false,c=mint)=>`<path d="${d}" fill="none" stroke="${on?c:'#698399'}" stroke-width="${on?5:3}" stroke-linejoin="round" ${on?'class="pulse" stroke-dasharray="16 8"':''}/>`
+const pill=(v,on)=>'<span class="pill '+(on?'hot':'')+'">'+esc(v)+'</span>'
+let render,clock,refresh,active
+const stop=()=>{clearInterval(clock);clock=null}
+function button(name,fn){
+ const el=document.createElement('button')
+ el.textContent=name
+ el.onclick=()=>{stop();fn();refresh()}
+ $('#tools').append(el)
+ return el
+}
+function slider(name,min,max,value,fn,step=1){
+ const label=document.createElement('label'),bar=document.createElement('input')
+ label.append(name+' ',bar)
+ Object.assign(bar,{type:'range',min,max,step,value})
+ bar.oninput=()=>{stop();fn(+bar.value);refresh()}
+ $('#tools').append(label)
+ return bar
+}
+function animate(label,fn,delay=750){
+ const btn=button(label,()=>{})
+ btn.onclick=()=>{
+  if(clock)stop()
+  else clock=setInterval(()=>{if(!fn())stop();refresh()},delay)
+  refresh()
+ }
+ return ()=>btn.textContent=clock?'Ⅱ Pausar':label
+}
+function view(picture,status,caption,read){
+ $('#picture').innerHTML=picture
+ $('#status').textContent=status
+ $('#caption').textContent=caption
+ $('#read').textContent=read
+}
+function lesson(a){
+ const fields=['title','intro','label','task','why','deep','q']
+ fields.forEach((id,j)=>$('#'+id).textContent=a[j])
+ $('#ref').href=a[10]
+ $('#answers').replaceChildren()
+ $('#feedback').textContent=''
+ a[7].forEach((v,i)=>{
+  const b=document.createElement('button')
+  b.textContent=v
+  b.onclick=()=>$('#feedback').textContent=(i===a[8]?'Correto! ':'Tente outra vez. ')+a[9]
+  $('#answers').append(b)
+ })
+}
+// Fábrica de Objetos
+function factory(){
+ lesson(['Duas chaves, um robô?','Construa robôs de entrega e descubra a diferença entre copiar uma referência e construir outro objeto.','Oficina / Referências','Use “B aponta para A”. Carregue pela chave B e observe o destino das duas chaves. Depois crie outro robô em B.',
+ 'Uma classe descreve atributos e métodos. Cada new cria uma instância com identidade própria. A e B são referências. Atribuir B = A copia o caminho até o objeto. A carga pertence ao robô.',
+ 'Um método carregar pode proteger o limite de três volumes por encapsulamento. O modelo oculta os objetos que perderam todas as referências da bancada. Na JVM, ficar inacessível permite a coleta de lixo, sem determinar quando ela ocorre.',
+ 'A aponta para um robô vazio. Após B = A e B.carregar(), quantos volumes A enxerga?',['Zero','Um','Dois'],1,'As duas referências chegam à mesma instância. O método altera essa instância uma vez.','https://dev.java/learn/classes-objects/'])
+ let serial=0
+ const make=()=>({id:++serial,n:0})
+ let a=make(),b=make(),msg='Cada chave aponta para um robô diferente.',line='Robo A = new Robo();\nRobo B = new Robo();'
+ function load(ref,obj){
+  line=ref+'.carregar();'
+  if(obj.n===3){msg='Limite atingido. O método recusou o quarto volume.';return}
+  obj.n++
+  msg='A chave '+ref+' alterou o robô '+obj.id+'. '+(a===b?'A e B veem a mesma carga.':'O outro robô não mudou.')
+ }
+ button('Carregar A',()=>load('A',a))
+ button('Carregar B',()=>load('B',b))
+ button('B aponta para A',()=>{b=a;line='B = A;';msg='As duas chaves apontam para o mesmo robô. O antigo B saiu da bancada.'})
+ button('Novo robô em B',()=>{b=make();line='B = new Robo();';msg='A chave B passou a apontar para uma nova instância, com carga zero.'})
+ button('Descarregar A',()=>{a.n=0;line='A.descarregar();';msg='O robô de A foi esvaziado.'})
+ function robot(x,obj,c){
+  return `<g transform="translate(${x} 236)"><ellipse cy="50" rx="105" ry="13" fill="#07192e"/>`+
+   [-64,64].map(dx=>dot(dx,33,21,'#091827')+dot(dx,33,10,'url(#steel)')).join('')+
+   rect(-98,-4,196,36,c,16)+rect(-92,-84,62,84,'url(#steel)')+rect(-86,-70,50,36,ink)+dot(-74,-53,5,c)+dot(-49,-53,5,c)+
+   Array.from({length:obj.n},(_,j)=>`<g class="arrive">${rect(-18,-34-j*32,98,29,gold,4)}${rect(24,-34-j*32,14,29,'#ca8837',0)}</g>`).join('')+
+   txt(0,86,'Robô '+obj.id+' · '+obj.n+'/3',c,19)+'</g>'
+ }
+ return ()=>{
+  const x=a===b?310:155
+  view(svg(wire('M155 72V105H'+(x-55)+'V146',true)+wire('M465 72V91H'+(a===b?310:410)+'V146',true,blue)+
+   [155,465].map((cx,j)=>rect(cx-76,16,152,55,j?blue:mint)+txt(cx,50,(j?'B':'A')+' → #'+(j?b:a).id,ink,21)).join('')+
+   robot(x,a,mint)+(a===b?'':robot(465,b,blue))),a===b?'1 instância':'2 instâncias',msg,line+'\n\nA.carga() → '+a.n+'\nB.carga() → '+b.n+'\nA == B → '+(a===b))
+ }
+}
+// WebLab
+function web(){
+ lesson(['O que acontece depois do clique?','Monte um cartão de curtidas e acompanhe como estrutura, aparência e comportamento se combinam.','Navegador / DOM','Clique no coração. Desligue o JavaScript da demonstração, clique de novo e depois altere a cor ou o espaçamento.',
+ 'HTML organiza o conteúdo. CSS define sua apresentação. O navegador representa os elementos em uma árvore chamada DOM. Um ouvinte JavaScript pode reagir ao evento de clique e alterar o texto do botão.',
+ 'A propagação começa pela captura nos ancestrais, chega ao alvo e pode voltar por borbulhamento. Neste exemplo o ouvinte está no botão. Atualizar o texto modifica o DOM em memória. Recarregar recria o estado inicial.',
+ 'Com o ouvinte desligado, o botão HTML ainda recebe um clique?',['Sim','Não'],0,'O navegador gera o evento. Sem o ouvinte da demonstração, o contador fica parado.','https://developer.mozilla.org/pt-BR/docs/Learn_web_development/Core/Scripting/Event_bubbling'])
+ let style=true,js=true,n=0,pad=14,color='#5642bd',seen=false
+ const css=button('CSS',()=>style=!style),script=button('JavaScript',()=>{js=!js;seen=false})
+ slider('Preenchimento',4,28,pad,v=>pad=v)
+ const picker=document.createElement('input')
+ picker.type='color';picker.value=color;picker.setAttribute('aria-label','Cor do botão')
+ picker.oninput=()=>{color=picker.value;refresh()}
+ $('#tools').append(picker)
+ return ()=>{
+  css.setAttribute('aria-pressed',style);script.setAttribute('aria-pressed',js)
+  const rgb=color.slice(1).match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+  const fg=rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722>.179?'black':'white'
+  const rules='background:'+color+'; color:'+fg+'; padding:'+pad+'px; border:0; border-radius:14px;'
+  view('<div class="page"><strong>● ● ● &nbsp; / minha-pagina</strong><div style="padding:23px"><h2>Minha primeira página</h2><button id="heart" style="all:revert;cursor:pointer;'+(style?rules:'')+'">♥ '+n+'</button></div></div>'+
+   svg(wire('M114 68H502',seen)+[100,310,520].map((x,j)=>rect(x-75,38,150,60,seen&&(!j||js)?mint:'#38526d')+txt(x,75,['click','ouvinte','texto: ♥ '+n][j],seen&&(!j||js)?ink:ice)).join(''),132),
+   'DOM · '+n+' curtidas',seen?(js?'O clique chamou o ouvinte. Ele somou uma curtida e atualizou o texto.':'O clique chegou ao botão. O contador não recebeu uma instrução de mudança.'):'O botão está dentro do cartão. Clique nele para acompanhar o evento.',
+   '<button id="curtir">♥ '+n+'</button>\n\n'+(style?'#curtir { '+rules+' }':'/* Estilo desligado */')+'\n\n'+(js?'let n = '+n+';\nconst b = document.querySelector("#curtir");\nb.onclick = () => {\n  b.textContent = "♥ " + (++n);\n};':'// Ouvinte desligado'))
+  $('#heart').onclick=()=>{seen=true;if(js)n++;refresh();$('#heart').focus({preventScroll:true})}
+ }
+}
+// CoreLab
+function core(){
+ lesson(['Quem usa o processador agora?','Três processos chegam juntos. Há um único núcleo disponível. Mude a política e veja quanto cada processo espera.','CPU / Escalonamento','Compare as três políticas com as mesmas durações. Use o controle de fatia para mudar o Round Robin.',
+ 'FCFS segue a ordem de chegada, com desempate A, B e C. SJF executa primeiro a tarefa mais curta. Round Robin distribui fatias e devolve tarefas incompletas ao fim da fila.',
+ 'Todos chegam no instante zero, sem bloqueio por entrada e saída nem custo de troca. A espera é o tempo de término menos o tempo de CPU. SJF depende da duração prevista. Uma fatia curta melhora a alternância, mas trocas reais têm custo.',
+ 'A precisa de 5 unidades e executa primeiro até o fim. Quanto B espera antes de começar?',['0','5','8'],1,'B chegou no instante zero e só pode usar o núcleo quando A terminar.','https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf'])
+ let policy='FCFS',q=2,t=0,jobs=[5,3,2]
+ const modes=['FCFS','SJF','RR'],buttons=modes.map(p=>button(p==='RR'?'Round Robin':p,()=>{policy=p;t=0}))
+ const range=slider('Fatia do Round Robin',1,5,q,v=>{q=v;t=0})
+ slider('Duração de A',1,8,5,v=>{jobs[0]=v;t=0})
+ const total=()=>jobs.reduce((a,b)=>a+b,0)
+ const prev=button('←',()=>t--),next=button('Passo →',()=>t++)
+ const toggle=animate('▶ Executar',()=>{if(t===total())t=0;t++;return t<total()})
+ return ()=>{
+  toggle();prev.disabled=t===0;next.disabled=t===total();range.disabled=policy!=='RR'
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',modes[i]===policy))
+  const {ticks,wait}=schedule(jobs,policy,q),now=ticks[t],width=570/ticks.length
+  const remaining=jobs.map((n,i)=>n-ticks.slice(0,t).filter(k=>k===i).length)
+  view(svg(rect(430,35,155,150,'url(#steel)',20)+rect(442,47,131,126,ink,15)+txt(507,82,'CPU')+txt(507,144,now==null?'Fim':'ABC'[now],colors[now]||ice,46)+
+   jobs.map((n,i)=>txt(40,52+i*62,'ABC'[i],colors[i],24)+Array.from({length:n},(_,j)=>rect(69+j*37,26+i*62,32,35,j<remaining[i]?colors[i]:'#314863',5)).join('')+(now===i?wire('M370 '+(44+i*62)+'H405V110H430',true,colors[i]):'')).join('')+
+   txt(160,236,'Tempo de CPU já usado')+ticks.map((v,j)=>rect(25+j*width,257,width-3,42,j<t?colors[v]:'#314863',5)+txt(25+(j+.5)*width,284,j<t?'ABC'[v]:'·',j<t?ink:ice)+txt(25+j*width,322,j,ice,14)).join('')+txt(595,322,total())), 't = '+t+' / '+total(),
+   now==null?'Todos terminaram. Compare as esperas finais.':'Próxima unidade de CPU: processo '+'ABC'[now]+'. Cada quadrado colorido representa uma unidade restante.',
+   'Duração A/B/C: '+jobs.join(' / ')+'\nRestam: '+remaining.join(' / ')+'\nFatia: '+(policy==='RR'?q:'—')+'\n\nEspera final prevista A/B/C:\n'+wait.join(' / ')+'\nMédia: '+(wait.reduce((a,b)=>a+b,0)/3).toFixed(2).replace('.',','))
+ }
+}
+// DataLab
+function database(){
+ lesson(['Para onde foi a Nina?','Una duas tabelas de uma escola fictícia e investigue quem desaparece quando falta uma nota.','Banco escolar / Junções','Avance aluno por aluno. Compare INNER JOIN com LEFT JOIN antes e depois de registrar a nota de Nina.',
+ 'A chave id distingue os alunos. A coluna aluno_id relaciona cada nota ao aluno. Uma linha à esquerda pode formar vários pares. INNER JOIN mantém os pares. LEFT JOIN também preserva quem ficou sem par.',
+ 'NULL indica ausência de valor. Não equivale à nota zero. Em uma junção à esquerda, filtrar a tabela de notas com WHERE valor >= 60 elimina também linhas com NULL. Colocar a condição no ON permite preservar alunos sem notas correspondentes.',
+ 'Lia tem duas notas. Quantas linhas ela produz nesta junção sem agrupamento?',['1','2','3'],1,'Há um par para cada nota relacionada ao mesmo id.','https://www.postgresql.org/docs/current/tutorial-join.html'])
+ let left=false,extra=false,k=1
+ const inner=button('INNER JOIN',()=>left=false),outer=button('LEFT JOIN',()=>left=true)
+ const add=button('Registrar 74 para Nina',()=>extra=!extra)
+ const prev=button('← Aluno anterior',()=>k--),next=button('Próximo aluno →',()=>k++)
+ button('Resultado completo',()=>k=3)
+ const table=(head,rows)=>'<table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr class="'+(row[0]===k?'lit':'')+'">'+row.map(c=>'<td>'+(c??'NULL')+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+ return ()=>{
+  const {rows,grades}=joinRows(left,extra),result=rows.filter(row=>row[0]<=k)
+  inner.setAttribute('aria-pressed',!left);outer.setAttribute('aria-pressed',left)
+  prev.disabled=k===1;next.disabled=k===3;add.textContent=extra?'Retirar nota de Nina':'Registrar 74 para Nina'
+  const hits=grades.filter(r=>r[0]===k).length
+  view('<div class="split"><div>Alunos'+table(['id','nome'],students)+'</div><div>Notas'+table(['aluno_id','valor'],grades)+'</div></div><p>↓ id = aluno_id</p>Resultado '+(k===3?'final':'parcial')+table(['id','nome','valor'],result),
+   'Aluno '+k+' de 3',students[k-1][1]+(hits?' tem '+hits+(hits===1?' correspondência.':' correspondências.'):(left?' fica na tabela com valor NULL.':' não encontrou par e fica fora do resultado.')),
+   'SELECT a.id, a.nome, n.valor\nFROM alunos AS a\n'+(left?'LEFT':'INNER')+' JOIN notas AS n\nON a.id = n.aluno_id\nORDER BY a.id, n.valor;\n\nLinhas ao final: '+rows.length+'\nModelo de junção em memória.')
+ }
+}
+// CircuitLab
+function circuit(){
+ lesson(['Como somar três bits?','Ligue e desligue as entradas. Siga o sinal pelas portas até as lâmpadas de soma e transporte.','Circuito / Somador completo','Ligue A e B. Depois ligue a entrada de transporte C. Observe quais caminhos continuam ativos.',
+ 'XOR produz 1 se os dois bits forem diferentes. AND exige dois sinais ligados. OR aceita pelo menos um. O primeiro XOR calcula a paridade de A e B. O segundo inclui C.',
+ 'O transporte vale 1 quando pelo menos duas entradas são 1. A expressão (A AND B) OR ((A XOR B) AND C) separa os casos em que A e B já geram transporte ou propagam C. Em um somador de vários bits, essa saída alimenta o estágio seguinte.',
+ 'Se A, B e C valem 1, quanto aparece em transporte e soma, nessa ordem?',['01','10','11'],2,'Três unidades equivalem a um grupo de dois e uma unidade.','https://www.nand2tetris.org/project02'])
+ let bits=[1,0,0]
+ const inputs=bits.map((_,i)=>button('',()=>bits[i]^=1))
+ button('Próxima combinação',()=>{const v=(parseInt(bits.join(''),2)+1)%8;bits=[v>>2,v>>1&1,v&1]})
+ const gate=(x,y,name,v)=>rect(x,y,86,44,v?mint:'#39546f')+txt(x+43,y+28,name+' '+v,v?ink:ice,15)
+ return ()=>{
+  const [a,b,c]=bits,{x,y,z,sum,carry}=adder(a,b,c)
+  inputs.forEach((btn,i)=>{btn.textContent='ABC'[i]+' = '+bits[i];btn.setAttribute('aria-pressed',!!bits[i])})
+  view(svg(wire('M70 43H150',a)+wire('M70 132H116V68H150',b)+wire('M92 43V197H150',a)+wire('M116 132V220H150',b)+wire('M236 55H316',x)+wire('M262 55V271H316',x)+wire('M70 303H290V79H316',c)+wire('M290 294H316',c)+wire('M402 67H537',sum)+wire('M236 208H361V222H430',y)+wire('M402 282H415V244H430',z)+wire('M516 233H545',carry)+
+   [43,132,303].map((cy,i)=>rect(6,cy-20,64,40,bits[i]?gold:'#385774')+txt(38,cy+6,'ABC'[i]+' '+bits[i],bits[i]?ink:ice)).join('')+
+   [[92,43,a],[116,132,b],[262,55,x],[290,294,c]].map(([cx,cy,v])=>dot(cx,cy,6,v?mint:ice)).join('')+
+   gate(150,33,'XOR',x)+gate(150,186,'AND',y)+gate(316,45,'XOR',sum)+gate(316,260,'AND',z)+gate(430,211,'OR',carry)+
+   [[67,sum,'Soma'],[233,carry,'Transporte']].map(([cy,v,label])=>dot(563,cy,29,v?gold:'#435873')+txt(563,cy+8,v,v?ink:ice,24)+txt(560,cy+54,label,ice,15)).join('')),
+   'ABC = '+bits.join(''),'Verde indica sinal 1. Cruzamentos sem ponto são independentes. A lâmpada inferior vale duas unidades.',
+   a+' + '+b+' + '+c+' = '+(a+b+c)+'\n'+carry+' × 2 + '+sum+' = '+(2*carry+sum)+'\n\nResultado binário: '+carry+sum+'\nSoma = (A XOR B) XOR C\nTransporte = (A AND B)\n  OR ((A XOR B) AND C)')
+ }
+}
+// NetLab
+function network(){
+ lesson(['Qual caminho a mensagem percorre?','Acompanhe uma consulta de nome e uma troca de mensagens em uma rede fictícia.','Rede / Caminho lógico','Avance até a resposta. Compare um servidor na mesma rede com um servidor remoto. Depois ative o cache de nomes.',
+ 'DNS relaciona nomes a endereços. Um switch encaminha quadros dentro da rede local. O roteador encaminha pacotes entre redes. O servidor processa a solicitação e envia uma resposta.',
+ 'A animação resume a consulta DNS e assume uma rota de volta simétrica, sem perdas. Omite resolução de endereços locais, estabelecimento da conexão, criptografia e segmentação. Em redes reais, os caminhos podem ser diferentes e o cache tem validade limitada.',
+ 'O endereço está em cache e o servidor está em outra rede. Qual equipamento ainda conecta as redes?',['DNS','Roteador','Monitor'],1,'O cache elimina a consulta de nome neste exemplo. O tráfego entre redes continua precisando de roteamento.','https://developer.mozilla.org/pt-BR/docs/Learn_web_development/Howto/Web_mechanics/How_does_the_Internet_work'])
+ let remote=true,cached=false,t=0
+ const route=button('',()=>{remote=!remote;t=0}),cache=button('',()=>{cached=!cached;t=0})
+ const prev=button('← Voltar',()=>t--),next=button('Avançar →',()=>t++)
+ const toggle=animate('▶ Enviar',()=>{const last=packetPath(remote,cached).length-1;t=t===last?0:t+1;return t<last},1200)
+ return ()=>{
+  toggle()
+  route.textContent=remote?'Usar servidor local':'Usar servidor remoto'
+  cache.textContent=cached?'Limpar cache':'Ativar cache'
+  const names=packetPath(remote,cached)
+  const nodes=[[75,178,'Cliente'],[225,64,'DNS'],[235,178,'Switch'],[400,178,'Roteador'],[545,178,'Remoto'],[235,291,'Local']]
+  const seq=[0,...(cached?[]:[1,0]),2,...(remote?[3,4]:[5]),remote?3:2,0]
+  const selected=seq[t],last=names.length-1
+  prev.disabled=!t;next.disabled=t===last
+  const section=t===last&&remote?[3,2,0]:t?[seq[t-1],selected]:[0]
+  const path=section.map((i,k)=>(k?'L':'M')+nodes[i][0]+' '+nodes[i][1]).join('')
+  const notice=t===last?'O cliente recebeu a resposta.':({'Navegador':cached?'Já temos o endereço em cache.':'O cliente precisa descobrir o endereço.','Consulta DNS':'O cliente consulta o resolvedor de nomes.','Resposta DNS':'O endereço chegou ao cliente.','Switch':'O switch encaminha o quadro na rede local.','Roteador':'O pacote segue para outra rede.','Servidor remoto':'O serviço remoto processa a mensagem.','Servidor local':'O serviço está na rede do cliente.','Resposta':'A resposta começa a voltar.'})[names[t]]
+  view(svg(wire('M75 178L225 64M75 178H545M235 178V291')+wire(path,t>0,gold)+
+   nodes.map(([x,y,name],i)=>rect(x-53,y-26,106,52,i===selected?mint:'#36516c')+txt(x,y+5,name,i===selected?ink:ice)).join('')+
+   (t?'<circle r="8" fill="#ffb141" stroke="#fff"><animateMotion dur=".7s" fill="freeze" path="'+path+'"/></circle>':''))+
+   names.map((name,i)=>pill(name,i===t)).join(''),'Etapa '+(t+1)+' / '+names.length,notice,
+   'Destino: '+(remote?'outra rede':'mesma rede')+'\nCache DNS: '+(cached?'válido':'vazio')+'\nEtapa: '+names[t]+'\n\nModelo didático sem tráfego real.')
+ }
+}
+// StructLab
+function structure(){
+ lesson(['Quantas comparações até encontrar?','Procure um número em uma sequência de cartões e compare dois algoritmos.','Vetor / Busca','Busque o 23. Alterne o algoritmo e repita a procura. Depois escolha um valor ausente, como 16.',
+ 'A busca linear examina um cartão por vez. Em uma sequência ordenada, a busca binária compara o alvo ao elemento central e descarta a metade que não pode contê-lo.',
+ 'Neste vetor crescente, se o alvo existe, ele permanece entre os limites inclusivos l e r antes de cada comparação. Quando l supera r, não há candidatos. O pior caso leva O(n) comparações na busca linear e O(log n) na binária.',
+ 'Podemos aplicar diretamente a busca binária a um vetor embaralhado?',['Sim','Não'],1,'Descartar uma metade depende da ordem dos valores.','https://opendsa.org/home/about'])
+ const values=[1,3,4,6,8,10,12,13,15,17,19,20,21,22,23]
+ let goal=23,binary=true,t=0
+ const linear=button('Linear',()=>{binary=false;t=0}),bin=button('Binária',()=>{binary=true;t=0})
+ slider('Alvo',1,24,goal,v=>{goal=v;t=0})
+ const prev=button('← Voltar',()=>t--),next=button('Comparar →',()=>t++)
+ const toggle=animate('▶ Buscar',()=>{const length=search(values,goal,binary).length;t=t>=length?0:t+1;return t<length})
+ return ()=>{
+  toggle()
+  const hist=search(values,goal,binary),last=t===hist.length
+  const {l,r,m}=hist[Math.max(0,t-1)],v=values[m],hit=t&&v===goal
+  prev.disabled=!t;next.disabled=last;linear.setAttribute('aria-pressed',!binary);bin.setAttribute('aria-pressed',binary)
+  const count=search(values,goal,!binary).length
+  view(svg(txt(310,48,'Alvo '+goal,gold,28)+values.map((num,i)=>{
+   const x=10+40*i,focus=t&&i===m,excluded=t&&(i<l||i>r||last&&!hit)
+   return rect(x,122,36,65,focus?gold:excluded?'#324760':mint,7)+txt(x+18,161,num,focus||!excluded?ink:'#a3b6cb',19)+txt(x+18,211,i,ice,13)+(focus?txt(x+18,110,'↓',gold,28):'')
+  }).join('')+txt(310,266,!t?'Índices de 0 a 14':hit?'Encontrado no índice '+m:last?'Ausente':'Faixa antes do teste: '+l+' a '+r,ice,20),294)+hist.slice(0,t).map(h=>pill(values[h.m],true)).join(''),
+  t+' comparações',!t?'Os cartões verdes estão em ordem crescente.':hit?'Os valores coincidem. A busca termina.':last?'A última comparação falhou e não sobraram candidatos.':binary?(v<goal?'O centro é menor. Continue à direita.':'O centro é maior. Continue à esquerda.'):'O valor é diferente. Passe ao próximo cartão.',
+  'Alvo: '+goal+'\n'+(t?'Índice: '+m+' · Valor: '+v:'Nenhuma comparação ainda.')+'\n\n'+(last?'Total neste método: '+t+'\nNo outro método: '+count:'Compare os totais ao terminar.'))
+ }
+}
+// NeuronLab
+function neuron(){
+ lesson(['Como uma reta aprende?','Ajuste um neurônio linear aos pontos de um conjunto fictício. As linhas verticais mostram os erros de previsão.','Modelo linear / Treinamento','Dê um passo de treino. Observe a reta e o erro quadrático médio. Compare a taxa baixa com a alta depois de reiniciar.',
+ 'A previsão é y = w × x + b. O peso w controla a inclinação. O viés b desloca a reta. O treinamento calcula o erro em cada ponto e ajusta os dois parâmetros na direção que reduz a perda para passos suficientemente pequenos.',
+ 'Para cada erro e = previsão − valor observado, o gradiente médio é (2 × média(e × x), 2 × média(e)). Subtraímos a taxa vezes esse vetor. Taxas excessivas podem fazer o erro crescer. Os cinco pontos são de treino. Só dados separados permitiriam avaliar generalização.',
+ 'Se a previsão for 6 e a observação for 4, qual é o erro ao quadrado?',['2','4','10'],1,'O resíduo é 6 − 4 = 2. Seu quadrado vale 4.','https://developers.google.com/machine-learning/crash-course/linear-regression/gradient-descent'])
+ let w=.2,b=.3,rate=.025,t=0,x=3,last=null
+ const fmt=n=>n.toFixed(4).replace('.',',')
+ slider('Taxa de aprendizagem',.005,.1,rate,v=>rate=v,.005)
+ slider('Entrada para previsão',0,6,x,v=>x=v)
+ function step(){
+  if(t>=100||Math.abs(w)>10)return false
+  const f=fit(w,b,rate)
+  last=f.cost;w=f.w;b=f.b;t++
+  return t<100&&Math.abs(w)<=10
+ }
+ const one=button('Um passo',step),toggle=animate('▶ Treinar',step,350)
+ return ()=>{
+  toggle()
+  const cost=fit(w,b,rate).cost,off=t>=100||Math.abs(w)>10
+  one.disabled=off
+  const X=v=>48+88*v,Y=v=>291-29*v
+  view(svg('<defs><clipPath id="plot"><rect x="48" y="1" width="528" height="290"/></clipPath></defs>'+
+   Array.from({length:6},(_,j)=>wire('M48 '+Y(2*j)+'H576')+txt(23,Y(2*j)+6,2*j)).join('')+
+   Array.from({length:7},(_,j)=>txt(X(j),315,j)).join('')+
+   '<g clip-path="url(#plot)">'+points.map(([u,v])=>wire('M'+X(u)+' '+Y(v)+'V'+Y(w*u+b),true,pink)).join('')+
+   '<path d="M48 '+Y(b)+'L576 '+Y(6*w+b)+'" stroke="'+mint+'" stroke-width="4"/>'+
+   points.map(([u,v])=>dot(X(u),Y(v),8,gold)).join('')+'</g>'+txt(310,340,'Entrada x'),350)+
+   pill('Observações',true)+pill('Reta verde · previsão')+pill('Rosa · erros'),
+   'Passo '+t,off?'Treino interrompido no limite da demonstração. Reinicie para comparar outra taxa.':last===null?'Comece com um passo para medir a mudança.':cost>last?'O erro aumentou. Experimente reduzir a taxa.':'O erro diminuiu ou estabilizou. Compare o próximo passo.',
+   'Taxa: '+fmt(rate)+'\nw = '+fmt(w)+' · b = '+fmt(b)+'\nErro médio quadrático: '+fmt(cost)+'\nAnterior: '+(last===null?'—':fmt(last))+'\n\nPara x = '+x+' → '+fmt(w*x+b)+'\nGráfico limitado a y entre 0 e 10.')
+ }
+}
+const labs=[
+ ['fabrica','Fábrica de Objetos',factory],
+ ['web','WebLab',web],
+ ['core','CoreLab',core],
+ ['dados','DataLab',database],
+ ['circuitos','CircuitLab',circuit],
+ ['rede','NetLab',network],
+ ['estruturas','StructLab',structure],
+ ['neuron','NeuronLab',neuron]
+]
+function start(){
+ stop()
+ active=Math.max(0,labs.findIndex(l=>l[0]===location.hash.slice(1)))
+ const [key,name,init]=labs[active]
+ $('#menu').value=key
+ document.title=name+' · TauTech'
+ $('#area').textContent=String(active+3).padStart(2,'0')+' / '+name
+ $('#tools').replaceChildren()
+ $('details').open=false
+ $('#prev').href=active?'#'+labs[active-1][0]:'looplab.html'
+ $('#prev').textContent='← '+(active?labs[active-1][1]:'LoopLab')
+ $('#next').href=active===7?'./#inicio':'#'+labs[active+1][0]
+ $('#next').textContent=(active===7?'Portal':labs[active+1][1])+' →'
+ render=init()
+ refresh=()=>render()
+ refresh();window.scrollTo(0,0)
+}
+labs.forEach(([key,name])=>$('#menu').add(new Option(name,key)))
+$('#menu').onchange=e=>location.hash=e.target.value
+$('#restart').onclick=start
+window.addEventListener('hashchange',start)
+start()
+</script>
+</html>

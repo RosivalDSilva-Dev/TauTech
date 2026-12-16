@@ -429,7 +429,7 @@ const labs=[
  ['[ ]','StructLab','Compare buscas em estruturas de dados.'],
  ['Σ','NeuronLab','Acompanhe os ajustes de um modelo de aprendizado.']
 ]
-$('#catalog').innerHTML=labs.map(([icon,name,desc],i)=>`<a class="tile" href="#${i?'plano-'+i:'bitlab'}"><span class="symbol">${icon}</span><strong>${name}</strong><span>${desc}</span><b>${i?'Em planejamento · Ver proposta':'Abrir 9 simulações →'}</b></a>`).join('')
+$('#catalog').innerHTML=labs.map(([icon,name,desc],i)=>`<a class="tile" href="${i===1?'looplab.html':i?'#plano-'+i:'#bitlab'}"><span class="symbol">${icon}</span><strong>${name}</strong><span>${desc}</span><b>${i===1?'Abrir 5 simulações →':i?'Em planejamento · Ver proposta':'Abrir 9 simulações →'}</b></a>`).join('')
 function route(){
  const hash=location.hash.slice(1)
  const machine=hash==='contador',lab=['bitlab','logica'].includes(hash)
@@ -444,7 +444,7 @@ function route(){
  if(/^plano-[1-9]$/.test(hash)){
   const [,name,desc]=labs[+hash.slice(-1)]
   $('#planned').hidden=false
-  $('#planned').innerHTML='<h2>'+name+' · Em planejamento</h2><p>'+desc+'</p>Esta simulação ainda está em desenvolvimento. <a href="#bitlab">Explorar o BitLab</a>'
+  $('#planned').innerHTML='<h2>'+name+' · Em planejamento</h2><p>'+desc+'</p>Esta simulação está prevista para uma próxima etapa. <a href="#bitlab">Explorar o BitLab</a>'
   $('#planned').focus()
  }else window.scrollTo(0,0)
 }

@@ -419,7 +419,7 @@ for(let i=1;i<=4;i++){
 }
 const labs=[
  ['01','BitLab','Descubra como bits representam números, letras e cores.'],
- ['↻','LoopLab','Percorra um algoritmo e acompanhe cada variável.'],
+ ['↻','LoopLab','Entre na quadra de Java ou opere a ponte rolante.'],
  ['{ }','Fábrica de Objetos','Explore instâncias, métodos e referências.'],
  ['</>','WebLab','Veja como o navegador constrói uma página.'],
  ['CPU','CoreLab','Observe tarefas disputando tempo de processador.'],
@@ -429,7 +429,7 @@ const labs=[
  ['[ ]','StructLab','Compare buscas em estruturas de dados.'],
  ['Σ','NeuronLab','Acompanhe os ajustes de um modelo de aprendizado.']
 ]
-$('#catalog').innerHTML=labs.map(([icon,name,desc],i)=>`<a class="tile" href="${i===1?'looplab.html':i?'#plano-'+i:'#bitlab'}"><span class="symbol">${icon}</span><strong>${name}</strong><span>${desc}</span><b>${i===1?'Abrir 5 simulações →':i?'Em planejamento · Ver proposta':'Abrir 9 simulações →'}</b></a>`).join('')
+$('#catalog').innerHTML=labs.map(([icon,name,desc],i)=>`<a class="tile" href="${i===1?'looplab.html':i?'#plano-'+i:'#bitlab'}"><span class="symbol">${icon}</span><strong>${name}</strong><span>${desc}</span><b>${i===1?'Abrir 6 simulações →':i?'Em planejamento · Ver proposta':'Abrir 9 simulações →'}</b></a>`).join('')
 function route(){
  const hash=location.hash.slice(1)
  const machine=hash==='contador',lab=['bitlab','logica'].includes(hash)

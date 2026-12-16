@@ -43,16 +43,81 @@ form{display:flex;flex-wrap:wrap;gap:8px}form input{flex:1;min-width:120px}
 #progress{height:6px;background:#dbe0ef;border-radius:5px;margin:10px 0 20px}#progress div{background:#5345d4;height:100%;border-radius:5px}
 footer{padding-bottom:42px}
 @media(max-width:800px){main{display:block;padding-top:15px}nav{display:flex;overflow:auto;gap:6px}nav button{width:auto;white-space:nowrap;background:white}nav .active{background:#5041c9}aside{margin-bottom:20px}#progress{margin:6px 0}section{padding:16px}.cell{font-size:12px}td,th{padding:4px;font-size:14px}}
+[hidden]{display:none!important}
+body{margin:auto}
+header a{text-decoration:none;color:inherit}
+#home,#machine{width:min(1120px,93%);margin:32px auto 60px}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center;padding:4%;background:radial-gradient(ellipse at 83% 80%,#36566b,transparent 60%),#101c33;color:white;border-radius:28px}
+.hero h1{font-size:clamp(32px,4vw,56px);line-height:1.05;margin:16px 0}
+.hero p{color:#d1deed;max-width:430px}
+.hero .k,#machine .k{color:#94eedb}
+.cta{display:inline-block;border-radius:12px;padding:13px 20px;font-weight:750;background:#93f3ce;color:#112b33;text-decoration:none;margin:10px 8px 0 0}
+#home h2{font-size:25px;margin:30px 0 14px}
+#catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:16px}
+.tile{display:flex;flex-direction:column;background:white;color:inherit;border-radius:18px;padding:20px;text-decoration:none;border:1px solid #dde1ed;gap:8px}
+.tile strong{font-size:21px}
+.tile .symbol{font:bold 20px monospace;color:#4e41b2}
+.tile b{margin-top:auto;color:#5041c9}
+.tile:hover{border-color:#5645cf;box-shadow:0 6px 20px #27275512}
+#machine section:first-child{background:#10203a;color:white;border-radius:24px;padding:clamp(12px,3vw,36px)}
+#machine button:disabled{opacity:.55;cursor:default}
+#machine select{font-size:15px}
+#machine .row{margin:12px 0}
+.bench{position:relative;container-type:inline-size;margin:20px auto;width:100%;max-width:820px;isolation:isolate}
+.chassis{background:linear-gradient(#536776,#253949 7%,#182733 83%,#0a111e);border-radius:3cqw;box-shadow:0 1.3cqw 0 #080e1b,0 2cqw 3cqw #0006,inset 0 0 0 .35cqw #86949c;position:relative}
+.chassis svg{display:block;width:100%;height:auto}
+.wheel{position:absolute;width:13%;height:42%;top:23%;background:linear-gradient(#1c2734,#faf2d5 18%,#fffbed 46%,#cabfa7 86%,#443932);border-radius:1.6cqw;box-shadow:0 0 0 .8cqw #0e1823,0 0 0 1.1cqw #657582;overflow:hidden;perspective:45cqw}
+.wheel:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0003,transparent 9%,transparent 89%,#0003),linear-gradient(transparent 49%,#0003 50%,transparent 51%);pointer-events:none}
+.rotor{position:absolute;inset:0;transform-style:preserve-3d}
+.face{position:absolute;inset:0;display:grid;place-items:center;font:900 12cqw/1 system-ui;color:#172738;backface-visibility:hidden}
+.face+ .face{transform:rotateX(180deg);color:#a03a12}
+.arm{transform-box:view-box;transition:transform .25s}
+.arm.hot{transform:rotate(-25deg);filter:drop-shadow(0 0 8px #ffbd49)}
+#crank{position:absolute;right:0;top:17%;width:17%;height:65%;padding:0;border:none;background:transparent;border-radius:50%;touch-action:manipulation}
+#crank:enabled:hover{box-shadow:0 0 0 .4cqw #8ff6d2}
+#trace{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0}
+#trace code{background:#263a55;border-radius:7px;padding:6px 10px;color:#ffda97}
+#readout{font:bold clamp(18px,3vw,26px) monospace;color:#93f3ce}
+#narrate{min-height:3.2em;color:#f6ddb0}
+#machine .bench{margin:30px auto 38px}
+#machine .primary{background:#93f3ce;color:#10203a}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding:22px}.hero .bench{grid-row:1;margin:0 auto 12px}#machine,#home{margin-top:15px}#machine .row{gap:7px}#machine button{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.arm{transition:none}}
 </style>
-<header><strong><span class=logo>τ</span>TauTech</strong><small>01 &nbsp; / &nbsp; BitLab &nbsp; • &nbsp; Representação de dados</small></header>
-<main>
-<aside><div class=row><b>Minha trilha</b><small id=count></small></div><div id=progress><div></div></div><nav aria-label="Experimentos"></nav></aside>
+<header><a href="#inicio"><strong><span class=logo>τ</span>TauTech</strong> · Início</a><small>01 &nbsp; / &nbsp; BitLab &nbsp; • &nbsp; Representação de dados</small></header>
+<div id="home">
+<div class="hero"><div><div class=k>BitLab &nbsp; / &nbsp; Em destaque</div>
+<h1>Por que 7 + 1 vira 1000?</h1><p>Gire a manivela e siga o movimento de cada alavanca. Descubra como quatro peças conseguem contar até quinze.</p>
+<a class=cta href="#contador">Girar a manivela →</a></div><div id=preview aria-hidden=true></div></div>
+<h2>Escolha um laboratório</h2>
+<div id=catalog></div>
+<section id=planned hidden tabindex=-1></section>
+<details><summary>Sobre o TauTech</summary><p>Quero tornar visível o que acontece dentro do computador. Comece com uma previsão, mova uma peça e tente explicar o que mudou. Depois, confira a teoria e teste a ideia em outra situação.</p>Rosival Donizeti · Projeto educacional independente</details>
+</div>
+<div id=machine hidden>
+<section><div class=row><span class=k>BitLab / Mecânica binária</span><a style="color:white" href="#bitlab">Todas as simulações →</a></div>
+<h1>Contador de quatro bits</h1><p>Toque na manivela laranja ou avance um encaixe por vez. Observe da direita para a esquerda.</p>
+<div id=device></div>
+<div id=readout></div><div id=trace></div><div id=narrate aria-live=polite></div>
+<div class=row><button class=primary id=spin>Girar +1</button><button id=tick>Um encaixe</button><button id=play>▶ Automático</button><label>Velocidade <select id=speed><option value="1400">Lenta</option><option value="750" selected>Normal</option><option value="300">Rápida</option></select></label></div>
+<div class=row><label>Começar em <select id=startAt></select></label><button id=restart>↺ Reiniciar</button></div>
+</section>
+<section><h2>Quando uma alavanca empurra a próxima?</h2>
+<p>Se o tambor mostra 0, ele passa a 1 e o movimento termina. Se mostra 1, ele volta a 0 e transmite um impulso à esquerda. Duas unidades viram uma dupla, duas duplas viram um grupo de quatro e assim por diante.</p>
+<details><summary>Acompanhar 7 + 1</summary><p>0111 → 0110 → 0100 → 0000 → 1000. Os três estados do meio são transitórios. Ainda há um impulso viajando pelo mecanismo. Por exemplo, em 0100 temos 4 no visor e um impulso de peso 4 a caminho. Juntos, valem 8.</p></details>
+<details><summary>Por que o contador volta a zero?</summary><p>Quatro posições permitem 2⁴ = 16 padrões, de 0 a 15. Em 1111 + 1, a saída da última peça vale 16. Para preservá-la, precisaríamos de um quinto tambor. O visor registra o resto da divisão do total por 16.</p></details>
+<details><summary>Do modelo mecânico ao circuito digital</summary><p>Esta é uma analogia de transporte em cascata. Um circuito usa sinais elétricos. Para cada bit b e impulso c, o novo dígito é b XOR c. A saída é b AND c. No pior caso, todos os n estágios precisam reagir em sequência. O tempo de propagação cresce linearmente nesse modelo.</p><a href="#logica">Experimentar portas lógicas →</a></details>
+</section>
+<section><h2>Faça uma previsão</h2><p>Partindo de 1011, quantos tambores giram ao somar um?</p><div id=choices></div><p id=answer aria-live=polite></p><button id=prove>Conferir no mecanismo</button></section>
+</div>
+<main hidden>
+<aside><a href="#contador" class="cta" style="margin-bottom:14px">Contador mecânico ↗</a><div class=row><b>Minha trilha</b><small id=count></small></div><div id=progress><div></div></div><nav aria-label="Experimentos"></nav></aside>
 <article>
 <div class=k id=level></div><h1></h1><p id=intro></p>
 <section id=stage aria-label="Simulação"></section>
 <section><h2>Por que funciona?</h2><p id=why></p><details><summary>Quero ver um exemplo resolvido</summary><p id=example></p></details><details><summary>Aprofundar a teoria</summary><p id=deep></p></details></section>
 <section><h2>Agora é sua vez</h2><p id=question></p><form><input required aria-label="Sua resposta" placeholder="Sua resposta" autocomplete=off maxlength=40><button class=primary>Conferir</button></form><output id=feedback aria-live=polite></output><details><summary>Preciso de uma pista</summary><p id=hint></p></details></section>
-<div class=row><button id=reset>↺ Reiniciar simulação</button><button class=primary id=next>Próxima aula →</button></div>
+<div class=row><button id=reset>↺ Reiniciar simulação</button><button class=primary id=next>Próxima simulação →</button></div>
 </article></main>
 <footer>Rosival Donizeti · TauTech / BitLab · O progresso fica neste navegador.
 <details><summary>Referências e revisão</summary>
@@ -154,7 +219,7 @@ function go(i){
   progress()
   $('#feedback').textContent=(done.filter(Boolean).length===8?'Trilha concluída! ':'Acertou! ')+ 'Agora explique o resultado sem olhar a tela. '+(i===7?'Veja a revisão no rodapé.':'')
  }
- $('#next').textContent=i===7?'Voltar ao início ↺':'Próxima aula →'
+ $('#next').textContent=i===7?'Voltar ao início ↺':'Próxima simulação →'
  $('#next').onclick=()=>go((i+1)%8)
  $('#reset').onclick=()=>simulate(i)
  simulate(i)
@@ -243,6 +308,147 @@ function simulate(i){
  }
  draw()
 }
-go(0)
+// Cada impulso muda um único tambor. Só um bit ligado gera transporte.
+function advance(n,k){
+ const weight=1<<k
+ return {n:n^weight,next:n&weight?k+1:null}
+}
+function model(id){
+ const xs=[140,340,540,740]
+ const metal=id+'metal',gold=id+'gold'
+ return `<div class="bench"><div class="chassis">
+ <svg viewBox="0 0 1000 420" aria-hidden="true">
+ <defs><linearGradient id="${metal}" x2="0" y2="1"><stop stop-color="#f6ffff"/><stop offset=".5" stop-color="#9bafbd"/><stop offset="1" stop-color="#536171"/></linearGradient>
+ <linearGradient id="${gold}" x2=".3" y2="1"><stop stop-color="#fff1ae"/><stop offset=".5" stop-color="#e6a645"/><stop offset="1" stop-color="#8e4b21"/></linearGradient></defs>
+ <rect x="45" y="171" width="880" height="25" fill="url(#${metal})"/>
+ ${[34,966].map(x=>[35,383].map(y=>`<circle cx="${x}" cy="${y}" r="12" fill="url(#${metal})"/><path d="M${x-7} ${y+6}l14 -12" stroke="#425262" stroke-width="5"/>`).join('')).join('')}
+ ${xs.map((x,j)=>`<text x="${x}" y="65" text-anchor="middle" fill="#d8e8ed" font-size="29" font-family="monospace">×${8>>j}</text>
+ <path d="M${x-58} 300h116" stroke="#081420" stroke-width="12" stroke-linecap="round"/>
+ <circle class="lamp" cx="${x}" cy="350" r="19" stroke="#0b141f" stroke-width="9" fill="${j?'#82edd5':'#41596a'}"/>
+ <g class="arm" style="transform-origin:${x-99}px 192px">
+ <path d="M${x-125} 104v110q0 22 24 22h16v-15h-12q-10 0-10-12v-83h17v-22Z" fill="url(#${gold})" stroke="#70401e" stroke-width="3"/>
+ <circle cx="${x-99}" cy="192" r="15" fill="url(#${metal})" stroke="#573417" stroke-width="4"/>
+ </g>`).join('')}
+ <g id="${id}handle"><circle cx="909" cy="190" r="63" fill="#111d2b" stroke="url(#${metal})" stroke-width="11"/>
+ <path d="M909 190L932 285" stroke="url(#${gold})" stroke-width="30" stroke-linecap="round"/>
+ <circle cx="909" cy="190" r="21" fill="url(#${metal})"/>
+ <circle cx="932" cy="285" r="32" fill="#a23914"/><circle cx="929" cy="278" r="28" fill="#ff772e"/><circle cx="920" cy="269" r="9" fill="#ffb975"/></g>
+ <text x="898" y="366" text-anchor="middle" fill="#ffcc93" font-size="32" font-family="monospace">+1 ↻</text></svg>
+ ${xs.map((x,j)=>`<div aria-hidden="true" class="wheel" style="left:${x/10-6.5}%"><div class="rotor" style="transform:rotateX(${j?180:0}deg)"><div class="face">0</div><div class="face">1</div></div></div>`).join('')}
+ ${id==='live'?'<button id="crank" aria-label="Girar manivela"></button>':''}</div></div>`
+}
+$('#preview').innerHTML=model('demo')
+$('#device').innerHTML=model('live')
+const parts=s=>Array.from($('#device').querySelectorAll(s)).reverse()
+const wheels=parts('.rotor'),arms=parts('.arm'),lights=parts('.lamp')
+let value=7,pending=null,auto=false,busy=false,epoch=0
+const slowMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+function statusLine(){
+ $('#readout').textContent=bin(value,4)+'₂ = '+value+(pending===null?'':'  +  '+(1<<pending)+' em trânsito')
+ lights.forEach((l,j)=>l.setAttribute('fill',value&(1<<j)?'#82edd5':'#41596a'))
+}
+function lock(on){
+ busy=on
+ for(const id of ['#spin','#tick','#crank'])$(id).disabled=on||auto
+ $('#play').disabled=on&&!auto
+ $('#play').textContent=auto?'Ⅱ Parar após o giro':'▶ Automático'
+ $('#spin').textContent=pending===null?'Girar +1':'Concluir giro'
+}
+function resetMachine(n){
+ epoch++
+ auto=false
+ lock(false)
+ value=n
+ pending=null
+ $('#startAt').value=n
+ $('#device').getAnimations({subtree:true}).forEach(a=>a.cancel())
+ wheels.forEach((wheel,k)=>wheel.style.transform='rotateX('+(n&(1<<k)?180:0)+'deg)')
+ arms.forEach(a=>a.classList.remove('hot'))
+ $('#trace').innerHTML='<code>'+bin(n,4)+'</code>'
+ $('#narrate').textContent='O próximo giro começa no tambor de peso 1. Quantos vão se mover?'
+ statusLine()
+ lock(false)
+}
+async function turn(single=false){
+ if(busy)return
+ const token=epoch
+ lock(true)
+ do{
+  const ms=+$('#speed').value
+  const k=pending??0
+  if(k===0){
+   $('#trace').innerHTML='<code>'+bin(value,4)+'</code>'
+   if(!slowMotion)$('#livehandle').animate([{transform:'rotate(0deg)',transformOrigin:'909px 190px'},{transform:'rotate(360deg)',transformOrigin:'909px 190px'}],ms*.9)
+  }
+  const step=advance(value,k)
+  const carry=step.next!==null
+  $('#narrate').textContent='Peso '+(1<<k)+(carry?' · 1 → 0. A alavanca transmite o dobro do peso.':' · 0 → 1. O impulso termina aqui.')
+  if(!slowMotion)wheels[k].animate([{transform:'rotateX('+(carry?180:0)+'deg)'},{transform:'rotateX('+(carry?360:180)+'deg)'}],{duration:ms*.65,easing:'ease-in-out'})
+  if(carry)arms[k].classList.add('hot')
+  await wait(ms*.65)
+  if(token!==epoch)return
+  wheels[k].style.transform='rotateX('+(carry?0:180)+'deg)'
+  value=step.n
+  pending=step.next
+  $('#trace').innerHTML+='<code>→ '+bin(value,4)+'</code>'
+  statusLine()
+  if(pending===4){
+   pending=null
+   statusLine()
+   $('#narrate').textContent='15 + 1 = 16. O impulso saiu pela esquerda. O visor voltou a 0 e o quinto bit seria 1.'
+   $('#trace').innerHTML+='<code>Saída +16</code>'
+  }
+  await wait(ms*.35)
+  if(token!==epoch)return
+  arms[k].classList.remove('hot')
+ }while(!single&&(pending!==null||auto))
+ lock(false)
+}
+$('#startAt').innerHTML=Array.from({length:16},(_,n)=>`<option value="${n}">${n} · ${bin(n,4)}</option>`).join('')
+$('#startAt').onchange=$('#restart').onclick=()=>resetMachine(+$('#startAt').value)
+$('#spin').onclick=$('#crank').onclick=()=>turn()
+$('#tick').onclick=()=>turn(true)
+$('#play').onclick=()=>{auto=!auto;lock(busy);if(auto)turn()}
+$('#prove').onclick=()=>{resetMachine(11);$('#device').scrollIntoView({block:'center'});turn()}
+for(let i=1;i<=4;i++){
+ const button=document.createElement('button')
+ button.textContent=i
+ button.onclick=()=>$('#answer').textContent=i===3?'Isso! Dois dígitos voltam a 0 e o terceiro passa a 1. O resultado é 1100.':'Conte os uns seguidos da direita e inclua o primeiro zero que recebe o impulso.'
+ $('#choices').append(button)
+}
+const labs=[
+ ['01','BitLab','Descubra como bits representam números, letras e cores.'],
+ ['↻','LoopLab','Percorra um algoritmo e acompanhe cada variável.'],
+ ['{ }','Fábrica de Objetos','Explore instâncias, métodos e referências.'],
+ ['</>','WebLab','Veja como o navegador constrói uma página.'],
+ ['CPU','CoreLab','Observe tarefas disputando tempo de processador.'],
+ ['SQL','DataLab','Acompanhe consultas que relacionam tabelas.'],
+ ['⊕','CircuitLab','Ligue portas lógicas para construir um somador.'],
+ ['⇄','NetLab','Siga uma mensagem pela rede.'],
+ ['[ ]','StructLab','Compare buscas em estruturas de dados.'],
+ ['Σ','NeuronLab','Acompanhe os ajustes de um modelo de aprendizado.']
+]
+$('#catalog').innerHTML=labs.map(([icon,name,desc],i)=>`<a class="tile" href="#${i?'plano-'+i:'bitlab'}"><span class="symbol">${icon}</span><strong>${name}</strong><span>${desc}</span><b>${i?'Em planejamento · Ver proposta':'Abrir 9 simulações →'}</b></a>`).join('')
+function route(){
+ const hash=location.hash.slice(1)
+ const machine=hash==='contador',lab=['bitlab','logica'].includes(hash)
+ $('#home').hidden=machine||lab
+ $('#machine').hidden=!machine
+ $('main').hidden=$('footer').hidden=!lab
+ $('header small').textContent=machine||lab?'BitLab / Simulações':'Laboratórios de computação'
+ document.title=machine?'Contador binário • TauTech':lab?'BitLab • TauTech':'TauTech • Laboratórios de computação'
+ resetMachine(7)
+ $('#planned').hidden=true
+ if(lab)go(hash==='logica'?2:0)
+ if(/^plano-[1-9]$/.test(hash)){
+  const [,name,desc]=labs[+hash.slice(-1)]
+  $('#planned').hidden=false
+  $('#planned').innerHTML='<h2>'+name+' · Em planejamento</h2><p>'+desc+'</p>Esta simulação ainda está em desenvolvimento. <a href="#bitlab">Explorar o BitLab</a>'
+  $('#planned').focus()
+ }else window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',route)
+route()
 </script>
 </html>

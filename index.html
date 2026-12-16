@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BitLab • TauTech</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fb;color:#182246;font:16px/1.55 system-ui}
+header,main,footer{max-width:1190px;margin:auto;padding:18px 4%}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #d7deef;font-size:20px}
+.logo{display:inline-block;background:#5345d4;color:white;border-radius:11px;font:bold 29px Georgia;padding:2px 11px;margin-right:9px}
+small,footer{font-size:14px;color:#53617c}
+button,input,select{font:inherit;accent-color:#6354dc;max-width:100%}
+button,input:not([type=range]),select{padding:10px 14px;border-radius:11px;border:1px solid #d4dbed;background:white;color:#212e52}
+button,summary,select{cursor:pointer;font-weight:650}
+button:hover{box-shadow:0 0 0 2px #9d99fa}
+:focus-visible{outline:3px solid #f19838;outline-offset:3px}
+main{display:grid;grid-template-columns:218px minmax(0,1fr);gap:32px;padding-top:32px}
+nav button{display:block;text-align:left;width:100%;border:none;background:none;margin:5px 0;font-size:15px}
+nav b{font:14px monospace;margin-right:12px}
+.active,.primary{background:#5041c9;color:white}
+h1,h2,p{margin:0 0 12px}h1{font-size:clamp(26px,4vw,40px);letter-spacing:-1.3px;line-height:1.2;margin:9px 0 13px}
+h2{font-size:19px}
+.k{font:bold 12px monospace;text-transform:uppercase;letter-spacing:1.6px;color:#5746c5}
+section{background:white;border:1px solid #dde2f1;border-radius:19px;margin:16px 0;padding:22px}
+#stage{background:radial-gradient(circle at top right,#31396e,transparent 56%),#101b3b;color:white;border:none;padding:clamp(14px,3vw,30px);overflow-wrap:anywhere}
+#stage small{color:#c5cff3}
+#stage .k{color:#82edd5}
+#stage input[type=range]{width:100%;accent-color:#71e7ca}
+.grid{display:flex;gap:clamp(3px,1vw,12px);margin:18px 0}
+.cell{flex:1;text-align:center;min-width:0;font:14px monospace;color:#d4dcfc}
+.cell button{display:block;width:100%;background:#26345a;border:1px solid #53618c;color:white;font:bold clamp(19px,3vw,34px) monospace;padding:14px 0;margin:8px 0;transition:background .2s}
+.cell button[aria-pressed=true],#stage .selected{background:#82edd5;color:#102345;border-color:#82edd5}
+.big{font:bold clamp(20px,3vw,30px) monospace;color:#82edd5;margin:14px 0}
+.strip{display:flex;gap:3px;flex-wrap:wrap;margin:10px 0;font:bold 16px monospace}
+.strip span{border-radius:5px;padding:7px 4px;background:#334572}
+table{width:100%;text-align:center;border-spacing:3px}td,th{padding:6px;background:#26355c;border-radius:6px}
+#stage button:not(.grid button){font-size:14px}
+details{margin:13px 0}summary,a{color:#4e3bc4}details p{margin-top:10px}
+#feedback{display:block;font-weight:650;color:#4537ac;margin-top:12px}
+form{display:flex;flex-wrap:wrap;gap:8px}form input{flex:1;min-width:120px}
+#progress{height:6px;background:#dbe0ef;border-radius:5px;margin:10px 0 20px}#progress div{background:#5345d4;height:100%;border-radius:5px}
+footer{padding-bottom:42px}
+@media(max-width:800px){main{display:block;padding-top:15px}nav{display:flex;overflow:auto;gap:6px}nav button{width:auto;white-space:nowrap;background:white}nav .active{background:#5041c9}aside{margin-bottom:20px}#progress{margin:6px 0}section{padding:16px}.cell{font-size:12px}td,th{padding:4px;font-size:14px}}
+</style>
+<header><strong><span class=logo>τ</span>TauTech</strong><small>01 &nbsp; / &nbsp; BitLab &nbsp; • &nbsp; Representação de dados</small></header>
+<main>
+<aside><div class=row><b>Minha trilha</b><small id=count></small></div><div id=progress><div></div></div><nav aria-label="Experimentos"></nav></aside>
+<article>
+<div class=k id=level></div><h1></h1><p id=intro></p>
+<section id=stage aria-label="Simulação"></section>
+<section><h2>Por que funciona?</h2><p id=why></p><details><summary>Quero ver um exemplo resolvido</summary><p id=example></p></details><details><summary>Aprofundar a teoria</summary><p id=deep></p></details></section>
+<section><h2>Agora é sua vez</h2><p id=question></p><form><input required aria-label="Sua resposta" placeholder="Sua resposta" autocomplete=off maxlength=40><button class=primary>Conferir</button></form><output id=feedback aria-live=polite></output><details><summary>Preciso de uma pista</summary><p id=hint></p></details></section>
+<div class=row><button id=reset>↺ Reiniciar simulação</button><button class=primary id=next>Próxima aula →</button></div>
+</article></main>
+<footer>Rosival Donizeti · TauTech / BitLab · O progresso fica neste navegador.
+<details><summary>Referências e revisão</summary>
+<p>Para rever amanhã, represente 19 sem consultar o simulador. Explique por que ele cabe em cinco bits sem sinal e não cabe em cinco bits com sinal. Depois compare o espaço usado por A e á em UTF-8.</p>
+<a href="https://www.nand2tetris.org/project02">Nand2Tetris · Aritmética binária</a> ·
+<a href="https://www.rfc-editor.org/rfc/rfc3629">RFC 3629 · UTF-8</a> ·
+<a href="https://www.w3.org/TR/css-color-4/">W3C · Cores</a> ·
+<a href="https://docs.oracle.com/cd/E19957-01/806-3568/ncg_math.html">Oracle · IEEE 754</a> ·
+<a href="https://csed.acm.org/knowledge-areas/">CS2023 · Arquitetura e organização</a></details></footer>
+<script>
+const aulas=[
+['Bits e bytes','Quanto vale um bit?','Imagine oito interruptores. Antes de tocar, tente prever o que muda ao desligar o de peso 8. Clique nos cartões ou arraste o controle.',
+'Um bit guarda uma escolha entre 0 e 1. Aqui, cada posição ligada acrescenta seu peso. Comece pela direita com 1 e dobre a cada casa. O conjunto de oito bits é um byte.',
+'Em 00001101, estão ligados 8, 4 e 1. A soma é 13. Desligar o 8 deixa 5, pois os outros pesos continuam iguais.',
+'Com n bits existem 2ⁿ padrões. Sem sinal, os valores vão de 0 a 2ⁿ − 1. A posição i, contando da direita a partir de zero, contribui com o bit multiplicado por 2ⁱ.',
+'Que valor decimal você obtém ligando apenas os pesos 16, 4 e 1?',21,'Some os pesos ligados. A quantidade de cartões ligados é outra medida.'],
+['Bases','Como ler 2A?','Mude o número decimal. Observe como a mesma quantidade ocupa espaços diferentes. Experimente passar de 15 para 16.',
+'A base indica quantos dígitos estão disponíveis. Na base 16, depois do 9 usamos A até F para os valores de 10 a 15. Cada casa à esquerda vale 16 vezes a anterior.',
+'2A em hexadecimal vale 2 × 16 + 10 = 42. Separando 0010 1010 em grupos de quatro, obtemos 2 e A.',
+'Divida o inteiro sem sinal pela base e anote o resto. Repita com o quociente até chegar a zero. Os restos, do último ao primeiro, formam o numeral. Como 16 = 2⁴, um dígito hexadecimal equivale a quatro bits.',
+'Como escrever 31 em hexadecimal, sem prefixo?','1F','Cabe um grupo de 16. Qual letra representa o resto 15?'],
+['Lógica','Quando uma saída liga?','Escolha a operação e altere as entradas A e B. A linha marcada mostra a combinação atual.',
+'AND exige dois valores 1. OR aceita pelo menos um. XOR aceita exatamente um entre dois. NOT inverte A e ignora B.',
+'Se dois interruptores estão ligados, OR produz 1 e XOR produz 0. É a diferença entre pelo menos um e exatamente um.',
+'Operações bit a bit aplicam a tabela em posições correspondentes. Uma máscara AND com 00001111 preserva os quatro bits inferiores de um byte e zera os demais.',
+'Qual é a saída de XOR quando A e B valem 1?',0,'Os valores precisam ser diferentes para XOR produzir 1.'],
+['Soma','Para onde vai o 1?','Some dois números de quatro bits. Avance uma coluna por vez, da direita para a esquerda. O transporte entra na próxima coluna.',
+'Em binário, 1 + 1 é 10. Escrevemos 0 e transportamos 1. Em quatro bits sem sinal, o maior valor é 15. O quinto bit não cabe no registrador.',
+'Para 15 + 1, cada uma das quatro colunas recebe ou gera transporte. O total é 10000₂. Guardamos 0000 e o transporte final é 1.',
+'Em cada coluna, t = A + B + entrada. O bit é t módulo 2 e o transporte é a parte inteira de t/2. O resultado armazenado corresponde à soma módulo 16. Transporte final sinaliza excesso sem sinal, mas não basta para detectar overflow com sinal.',
+'Em quatro bits sem sinal, qual valor decimal fica armazenado após 13 + 6?',3,'Retire do total um grupo de 16.'],
+['Com sinal','Como 11111111 pode valer −1?','Altere o byte e compare as duas leituras. Passe de 127 para 128. O padrão armazenado é o mesmo nas duas interpretações.',
+'Em complemento de dois, o peso da casa mais à esquerda passa de +128 para −128. As demais mantêm seus pesos positivos.',
+'11111111 vale −128 + 127 = −1. Para representar −5, inverta 00000101 e some 1. O resultado é 11111011.',
+'Com n bits, a faixa é de −2ⁿ⁻¹ a 2ⁿ⁻¹ − 1. Quando o primeiro bit está ligado, subtraia 2ⁿ da leitura sem sinal. Somar dois positivos e obter um negativo indica overflow com sinal.',
+'Qual o valor decimal de 11111100 em complemento de dois?',-4,'A leitura sem sinal é 252. Subtraia 256.'],
+['Texto','Uma letra ocupa um byte?','Digite uma sequência curta. Compare A, á e um emoji. Cada linha representa um ponto de código Unicode.',
+'Unicode atribui números aos caracteres e outros elementos da escrita. UTF-8 é uma forma de guardar esses números em bytes. Um símbolo visível pode reunir vários pontos de código.',
+'A é U+0041 e ocupa um byte 41 em hexadecimal. O á pré-composto é U+00E1 e ocupa dois bytes, C3 A1.',
+'UTF-8 usa de um a quatro bytes por valor escalar. Bytes de continuação começam com 10. O tamanho de uma string em unidades UTF-16 no JavaScript pode diferir tanto do número de bytes quanto do número de símbolos percebidos.',
+'Quantos bytes UTF-8 ocupa Aá usando á pré-composto?',3,'Some um byte para A e dois para á.'],
+['Cores RGB','Quantas cores cabem em três bytes?','Misture luz vermelha, verde e azul. Experimente zerar um canal por vez e acompanhe o hexadecimal.',
+'Cada canal de oito bits vai de 0 a 255. Três canais em zero representam preto. Em 255, produzem branco no modelo RGB usado aqui.',
+'Vermelho 255, verde 128 e azul 0 formam #FF8000. Cada par de dígitos codifica um canal.',
+'Com três canais independentes há 256³ = 16.777.216 códigos. Em sRGB, dobrar o código de um canal não implica dobrar a intensidade física de luz. Transparência exigiria outro componente.',
+'Qual o hexadecimal de verde puro com o canal verde no máximo?','#00FF00','Use a ordem vermelho, verde, azul. Inclua o símbolo #.'],
+['Ponto flutuante','Por que 0,1 perde precisão?','Digite um número decimal e veja sua aproximação em 32 bits. Compare 0,1 com 0,5 e depois experimente 16777217.',
+'Uma fração finita em decimal pode se repetir em binário. Com espaço limitado, o computador arredonda. A cor verde indica o sinal, o amarelo indica o expoente e o lilás indica a fração.',
+'Em 0,5 temos 1 × 2⁻¹. O expoente gravado é 126, pois somamos o deslocamento 127. Já 0,1 tem expansão binária infinita.',
+'Em binary32 normal, valor = (−1)ˢ × (1 + F/2²³) × 2ᴱ⁻¹²⁷. E = 0 usa F/2²³ × 2⁻¹²⁶ com o sinal. E = 255 reserva infinitos e NaN. O simulador converte primeiro para Number (binary64), depois para binary32.',
+'Qual expoente armazenado E representa 1,0 em binary32?',127,'O expoente real é zero. Some o deslocamento 127.']
+]
+const $=s=>document.querySelector(s)
+const bin=(n,w=8)=>n.toString(2).padStart(w,'0')
+const hex=n=>n.toString(16).toUpperCase().padStart(2,'0')
+const signed=n=>n>=128?n-256:n
+const logic={AND:(a,b)=>a&b,OR:(a,b)=>a|b,XOR:(a,b)=>a^b,NOT:a=>1-a}
+function sum(a,b){
+ let carry=0, rows=[]
+ for(let i=0;i<4;i++){
+  let x=(a>>i)&1,y=(b>>i)&1,t=x+y+carry
+  rows.push([2**i,x,y,carry,t%2,t>>1])
+  carry=t>>1
+ }
+ return rows
+}
+function float(n){
+ const view=new DataView(new ArrayBuffer(4))
+ view.setFloat32(0,n)
+ const bits=bin(view.getUint32(0),32)
+ return {bits,s:+bits[0],e:parseInt(bits.slice(1,9),2),f:parseInt(bits.slice(9),2),value:view.getFloat32(0)}
+}
+const bytes=c=>Array.from(new TextEncoder().encode(c))
+const escapeText=c=>c.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+let page=0,done=[]
+try{done=aulas.map((_,i)=>localStorage.getItem('tau.bit.'+i)==='ok')}catch{}
+function progress(){
+ $('#count').textContent=done.filter(Boolean).length+' / '+aulas.length
+ $('#progress div').style.width=done.filter(Boolean).length*100/aulas.length+'%'
+ $('nav').innerHTML=aulas.map(([title],i)=>`<button class="${i===page?'active':''}" onclick="go(${i})" ${page===i?'aria-current="step"':''}><b>${done[i]?'✓':'0'+(i+1)}</b>${title}</button>`).join('')
+}
+function go(i){
+ page=i
+ progress()
+ const [name,title,intro,why,example,deep,q,answer,hint]=aulas[i]
+ $('#level').textContent=(i<3?'Fundamentos':i<7?'Aplicação':'Avançado')+' / 0'+(i+1)+' • '+name
+ for(const [selector,value] of Object.entries({'h1':title,'#intro':intro,'#why':why,'#example':example,'#deep':deep,'#question':q,'#hint':hint,'#feedback':''}))$(selector).textContent=value
+ document.querySelectorAll('article details').forEach(d=>d.open=false)
+ $('form').reset()
+ $('form').onsubmit=event=>{
+  event.preventDefault()
+  const value=$('form input').value.trim().toUpperCase().replace('−','-')
+  if(value!==String(answer)){
+   $('#feedback').textContent='Tente de novo. '+hint
+   return
+  }
+  done[i]=true
+  try{localStorage.setItem('tau.bit.'+i,'ok')}catch{}
+  progress()
+  $('#feedback').textContent=(done.filter(Boolean).length===8?'Trilha concluída! ':'Acertou! ')+ 'Agora explique o resultado sem olhar a tela. '+(i===7?'Veja a revisão no rodapé.':'')
+ }
+ $('#next').textContent=i===7?'Voltar ao início ↺':'Próxima aula →'
+ $('#next').onclick=()=>go((i+1)%8)
+ $('#reset').onclick=()=>simulate(i)
+ simulate(i)
+ window.scrollTo(0,0)
+}
+function simulate(i){
+ const stage=$('#stage')
+ stage.innerHTML='<div class=row><span class=k>Bancada / '+aulas[i][0]+'</span><small>Simulação ao vivo</small></div><div id=controls></div><div id=result aria-live=polite></div>'
+ const controls=$('#controls'),out=$('#result')
+ function slider(label,value,max=255){
+  const wrap=document.createElement('label')
+  wrap.style.display='block'
+  wrap.innerHTML=label+' <b>'+value+'</b><input type=range min=0 max='+max+' value='+value+'>'
+  controls.append(wrap)
+  const input=wrap.querySelector('input')
+  input.oninput=()=>{wrap.querySelector('b').textContent=input.value;step=1;draw()}
+  return input
+ }
+ let step=1,draw
+ if([0,1,4].includes(i)){
+  const range=slider('Decimal sem sinal',i===0?13:i===1?42:255)
+  const grid=document.createElement('div')
+  grid.className='grid'
+  controls.prepend(grid)
+  for(let k=7;k>=0;k--){
+   const cell=document.createElement('div')
+   cell.className='cell'
+   cell.innerHTML='2<sup>'+k+'</sup><button aria-label="Peso '+2**k+'"></button>'+2**k
+   cell.querySelector('button').onclick=()=>{range.value=Number(range.value)^(1<<k);range.oninput()}
+   grid.append(cell)
+  }
+  draw=()=>{
+   const n=+range.value,b=bin(n)
+   grid.querySelectorAll('button').forEach((btn,j)=>{btn.textContent=b[j];btn.setAttribute('aria-pressed',b[j]==='1')})
+   const weights=[...b].flatMap((v,j)=>v==='1'?[i===4&&j===0?-128:2**(7-j)]:[])
+   let result=i===4?signed(n):n
+   out.innerHTML=`<div class=big>${weights.join(' + ')||0} = ${result}</div>${b.slice(0,4)} ${b.slice(4)}₂ &nbsp; · &nbsp; ${n.toString(8)}₈ &nbsp; · &nbsp; ${n}₁₀ &nbsp; · &nbsp; ${hex(n)}₁₆`
+   if(i===4)out.innerHTML+='<p>Com sinal, o primeiro cartão pesa −128. Sem sinal, pesa +128.</p>'
+   if(i===1){
+    let q=n
+    do{out.innerHTML+='<br>'+q+' ÷ 16 → quociente '+Math.floor(q/16)+' · resto '+(q%16).toString(16).toUpperCase();q=Math.floor(q/16)}while(q)
+    out.innerHTML+='<br>Leia os restos de baixo para cima.'
+   }
+  }
+ }else if(i===2){
+  controls.innerHTML='<p></p><div class=row>'+Object.keys(logic).map(g=>'<button>'+g+'</button>').join('')+'</div>'
+  let op='XOR'
+  const a=slider('A',1,1),b=slider('B',0,1)
+  controls.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{op=btn.textContent;draw()})
+  draw=()=>{
+   controls.querySelectorAll('button').forEach(btn=>btn.className=btn.textContent===op?'selected':'')
+   b.disabled=op==='NOT'
+   out.innerHTML='<div class=big>'+op+' → '+logic[op](+a.value,+b.value)+'</div><table><tr><th>A</th><th>B</th><th>Saída</th></tr>'+[0,1,2,3].map(n=>{
+    let x=n>>1,y=n%2,match=x==a.value&&y==b.value
+    return `<tr style="color:${match?'#82edd5':'white'}"><td>${match?'▶ ':''}${x}</td><td>${y}</td><td>${logic[op](x,y)}</td></tr>`
+   }).join('')+'</table>'
+  }
+ }else if(i===3){
+  const a=slider('A',9,15),b=slider('B',7,15)
+  draw=()=>{
+   const x=+a.value,y=+b.value,rows=sum(x,y)
+   out.innerHTML=`<div class=big>${bin(x,4)} + ${bin(y,4)}</div><small>Entrada e saída são os transportes.</small><table><tr><th>Peso</th><th>A</th><th>B</th><th>Entra</th><th>Bit</th><th>Sai</th></tr>`+rows.slice(0,step).map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</table><div class=big>'+rows.map((r,j)=>j<step?r[4]:'·').reverse().join('')+'</div>'+(step===4?'Total '+(x+y)+' · Registro '+((x+y)%16)+' · Transporte '+rows[3][5]+'<br>':'')+'<button>'+(step===4?'Rever soma':'Avançar coluna →')+'</button>'
+   out.querySelector('button').onclick=()=>{step=step%4+1;draw();out.querySelector('button').focus()}
+  }
+ }else if(i===5){
+  controls.innerHTML='<p></p><label>Texto <input maxlength=24 value="Aá🧠"></label>'
+  const input=controls.querySelector('input')
+  input.oninput=draw=()=>{
+   out.innerHTML='<div class=big>'+bytes(input.value).length+' byte(s)</div>'+[...input.value].map(c=>'<div class=strip><span>'+escapeText(c===' '?'espaço':c)+' · U+'+c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')+'</span>'+bytes(c).map(n=>'<span>'+hex(n)+' · '+bin(n)+'</span>').join('')+'</div>').join('')
+  }
+ }else if(i===6){
+  const channels=['Vermelho','Verde','Azul'].map((label,j)=>slider(label,[100,235,204][j]))
+  draw=()=>{
+   const color='#'+channels.map(c=>hex(+c.value)).join('')
+   out.innerHTML='<div style="height:100px;border-radius:12px;border:1px solid white;background:'+color+'"></div><div class=big>'+color+'</div>'+channels.map(c=>bin(+c.value)).join(' · ')
+  }
+ }else{
+  controls.innerHTML='<p></p><label>Decimal <input value="0,1" maxlength=32></label>'
+  const input=controls.querySelector('input')
+  input.oninput=draw=()=>{
+   const raw=input.value.trim().replace(',','.'),n=Number(raw)
+   if(!raw||!Number.isFinite(n)){out.textContent='Digite um número finito. Exemplo: 1e-42.';return}
+   const {bits,s,e,f,value}=float(n)
+   out.innerHTML='<div class=strip>'+[...bits].map((bit,j)=>'<span style="color:'+(j===0?'#82edd5':j<9?'#ffd278':'#e0c4ff')+'">'+bit+'</span>').join('')+'</div>Sinal '+s+' · Expoente '+e+' · Fração inteira '+f+'<div class=big>'+(Object.is(value,-0)?'−0':value)+'</div>'+(e===255?'Infinito por excesso':e===0?(f?'Subnormal':'Zero'):'Normal · expoente real '+(e-127))+'<br>Erro absoluto em relação ao Number de entrada ≈ '+Math.abs(value-n)
+  }
+ }
+ draw()
+}
+go(0)
+</script>
+</html>

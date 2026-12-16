@@ -32,10 +32,23 @@ small{color:#485b70}
 #settings{justify-content:flex-start;gap:14px}label{font-size:15px}
 output{display:block;font-weight:650;color:#3c529c;margin-top:8px}
 @media(max-width:950px){main{grid-template-columns:1fr}button,select{font-size:14px;padding:8px}#field{padding:6px}#speech{font-size:15px}#settings{gap:6px}#code{font-size:14px}}
-main.wide{grid-template-columns:1fr}main.wide svg{max-height:none;min-width:650px}main.wide #field{overflow:auto}#field{display:flex;flex-direction:column;justify-content:center}#field .row{justify-content:center}#speech{margin-bottom:12px;background:#fff1bc;border-radius:10px;padding:12px} @media(max-width:950px){#speech{margin-top:0}} </style>
+main.wide{grid-template-columns:1fr}main.wide svg{max-height:none;min-width:650px}main.wide #field{overflow:auto}#field{display:flex;flex-direction:column;justify-content:center}#field .row{justify-content:center}#speech{margin-bottom:12px;background:#fff1bc;border-radius:10px;padding:12px} @media(max-width:950px){#speech{margin-top:0}} 
+#floor{background:linear-gradient(#16384a,#1a4651);border-radius:14px;overflow:hidden;container-type:inline-size}
+#floor svg{background:transparent;transform:perspective(220cqw) rotateX(26deg) scale(.91);transform-origin:center 54%;filter:drop-shadow(0 12px 0 #0b493c);border-radius:0}
+#floor.flat svg{transform:none;filter:none}
+#field{justify-content:flex-start}
+#floor.flat{background:#18795e}
+#view{font-size:14px}
+#field .row{margin-top:6px}
+#trail{pointer-events:none}
+#actor{filter:drop-shadow(4px 5px 2px #0b211f55)}
+#actor use{pointer-events:none}
+#speech{min-height:74px}
+@media(max-width:950px){#field{position:relative}#floor svg{max-height:none}}
+</style>
 <header><a href="./#inicio"><b>τ</b>TauTech · Início</a><strong>LoopLab / Java</strong><a href="looplab.html">Ponte rolante →</a></header>
 <h1>A quadra de lógica</h1>
-<p>Leve as bolas até a saída. A cada volta, o porteiro registra sua passagem. O losango pergunta se você ainda pode entrar.</p>
+<p>Leve as bolas até a saída. Siga as setas pintadas no chão. A cada volta, o porteiro registra sua passagem. O losango pergunta se você ainda pode entrar.</p>
 <div class=row id=settings>
 <label>Repetição <select id=mode><option>while</option><option>for</option><option>do…while</option></select></label>
 <label>Limite de passagens <select id=limit></select></label>
@@ -44,7 +57,7 @@ main.wide{grid-template-columns:1fr}main.wide svg{max-height:none;min-width:650p
 </div>
 <main>
 <section id=field>
-<svg viewBox="0 0 800 830" role=img aria-label="Quadra vista de cima. O jogador segue as setas passando pela decisão, pelo porteiro e pelo depósito de bolas.">
+<div id=mainFloor><div id=floor><svg viewBox="0 -44 800 874" role=img aria-label="Quadra com fluxograma pintado no piso. O jogador segue as setas passando pela decisão, pelo porteiro e pelo depósito de bolas.">
 <defs>
 <pattern id=grass width="152" height="50" patternUnits="userSpaceOnUse"><rect width="76" height="50" fill="#18795e"/><rect x="76" width="76" height="50" fill="#197357"/></pattern>
 <pattern id=grain width="9" height="12" patternUnits="userSpaceOnUse"><path d="M3 1l1 3M8 8l-2 3" stroke="white" opacity=".07"/></pattern>
@@ -66,12 +79,14 @@ main.wide{grid-template-columns:1fr}main.wide svg{max-height:none;min-width:650p
 <g stroke="#cfffe7" opacity=".38" stroke-width="3" fill="none"><rect x="16" y="16" width="768" height="798"/><path d="M16 415H784M265 16V95H535V16M265 814V735H535V814"/><circle cx="400" cy="415" r="86"/><circle cx="400" cy="415" r="4" fill="white"/></g>
 <g id="diagram"></g>
 <g transform="translate(653 104)"><rect x="-92" y="-55" width="184" height="105" rx="12" fill="#0d283a"/><text text-anchor="middle" fill="#b3f6e8" font-size="20" y="-24">PASSAGENS</text><text y="30" text-anchor="middle" fill="#ffdb72" font-size="50" font-family="monospace" id=score>00</text></g>
-<use href="#person" x="508" y="407" color="#ee6f40"/>
-<path d="M487 348h39" stroke="#922f1a" stroke-width="7" stroke-linecap="round"/>
-<g id=barrier transform="translate(494 330)"><path d="M0 0H-69" stroke="white" stroke-width="9"/><path d="M0 0H-69" stroke="#d64242" stroke-width="9" stroke-dasharray="13 12"/><circle r="9" fill="#252e44"/></g>
+<use href="#person" x="493" y="404" color="#ee6f40"/>
+<path d="M472 345h39" stroke="#922f1a" stroke-width="7" stroke-linecap="round"/>
+<g id=barrier transform="translate(358 349)"><path d="M0 0H-116" stroke="white" stroke-width="9"/><path d="M0 0H-116" stroke="#d64242" stroke-width="9" stroke-dasharray="13 12"/><circle r="9" fill="#252e44"/></g>
 <g transform="translate(472 652)"><use href="#ball" x="-9" y="-12"/><use href="#ball" x="9" y="-12"/><use href="#ball" y="-28"/><path d="M-24 -14H24L19 8H-19Z" fill="#e6ad57"/></g>
-<g id=actor><use href="#person" color="#5176ff"/><rect x="-29" y="-39" width="58" height="32" rx="3" fill="url(#crate)" stroke="#784514" stroke-width="2"/><g id=objects></g><rect x="-28" y="-16" width="56" height="13" fill="#fbd484"/><text y="-5" text-anchor="middle" font-size="13" font-weight="bold" fill="#543618" id=tag></text></g>
-</svg>
+<path id=trail fill="none" stroke="#f7ce45" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 13" opacity=".96"/>
+<g id=actor><ellipse rx="28" ry="9" fill="none" stroke="#ffdb58" stroke-width="4"/><use href="#person" color="#5176ff"/><rect x="-29" y="-39" width="58" height="32" rx="3" fill="url(#crate)" stroke="#784514" stroke-width="2"/><g id=objects></g><rect x="-28" y="-16" width="56" height="13" fill="#fbd484"/><text y="-5" text-anchor="middle" font-size="13" font-weight="bold" fill="#543618" id=tag></text></g>
+</svg></div></div>
+<div class=row><button id=view>Vista de cima</button><small>Pontos dourados mostram o último trajeto.</small></div>
 
 <input id=scrub type=range min=0 aria-label="Etapa da simulação">
 <div class=row><button id=reset>↺ Início</button><button id=back>← Voltar</button><button id=play>▶ Executar</button><button id=next>Passo →</button><select id=speed aria-label="Velocidade"><option value=2900>Lenta</option><option selected value=1700>Normal</option><option value=850>Rápida</option></select></div>
@@ -135,7 +150,7 @@ function figure(x,y,w,h,type,label,n){
  type==='output'?`<path d="M${l} ${y}L${l+w*.175} ${t}H${r-h/2}a${h/2} ${h/2} 0 0 1 0 ${h}H${l+w*.175}Z"/>`:
  type==='if'?`<path d="M${x} ${t}L${r} ${y}L${x} ${b}L${l} ${y}Z"/>`:
  `<rect x="${l}" y="${t}" width="${w}" height="${h}" rx="${type==='end'?h/2:0}"/>`
- return `<g id="node${n}"><g fill="#bbdefb" stroke="#172b39" stroke-width="2.5">${shape}</g>${text(x,y+(type==='input'?4:0),label)}</g>`
+ return `<g id="node${n}"><g fill="#bbdefb" stroke="#172b39" stroke-width="2.5">${shape}</g>${text(x+(type==='if'?0:20),y+(type==='input'?4:0),label,'#112d42',type==='if'?20:19)}</g>`
 }
 function diagram(){
  const arrow=d=>`<path d="${d}" fill="none" stroke="#fff5c7" stroke-width="5" marker-end="url(#arrow)"/>`
@@ -143,38 +158,59 @@ function diagram(){
  const y=post?739:281
  const expr=['true','passagens % 2 = 0','passagens % 2 ≠ 0'][$('#rule').selectedIndex]
  $('#diagram').innerHTML=[
- arrow('M300 64V93'),arrow('M300 142V174'),arrow(post?'M300 217V367':'M300 217V232'),
+ arrow('M300 64V93'),arrow('M300 142V174'),arrow(post?'M300 217V314':'M300 217V232'),
  ...(post?[arrow('M124 739H70V315H300V367'),tag(107,713,'Sim')]:[arrow('M300 330V367'),tag(342,348,'Sim')]),
  arrow('M300 409V439'),arrow('M300 481V504'),arrow('M300 592V622'),tag(345,605,'Sim'),
- arrow('M418 548H539V688H300'),tag(467,527,'Não'),
- arrow(post?'M300 664V690':'M300 664V688H70V281H124'),
+ arrow('M418 548H518V679H300'),tag(467,527,'Não'),
+ arrow(post?'M300 664V690':'M300 664V679H70V281H124'),
  arrow(post?'M476 739H655V611':'M476 281H655V340'),tag(538,y-19,'Não'),
  arrow(post?'M655 550V501':'M655 400V449'),
  figure(300,44,145,40,'end','INÍCIO',0),
  figure(300,117,223,50,'input','limite, bolas',1),
  figure(300,196,230,42,'proc','passagens ← 0',3),
  figure(300,y,354,100,'if','passagens &lt; limite?',4),
- figure(300,388,304,42,'proc','passagens ← passagens + 1',5),
- figure(300,460,356,42,'proc','coletar ← '+expr,6),
+ figure(300,388,332,42,'proc','passagens ← passagens + 1',5),
+ figure(300,460,380,42,'proc','coletar ← '+expr,6),
  figure(300,548,236,88,'if','coletar?',7),
- figure(300,643,222,42,'proc','bolas ← bolas + 1',8),
+ figure(300,643,254,42,'proc','bolas ← bolas + 1',8),
  figure(655,post?580:370,244,60,'output','passagens, bolas',11),
  figure(655,post?478:472,139,45,'end','FIM',12)
  ].join('')
 }
 function point(s){
  const y=post?739:281
- return [[185,84],[150,144],[150,144],[150,216],post?[120,315]:[87,y],[114,409],[95,482],[150,570],[155,665],null,[87,y],[745,post?701:314],[655,post?442:579]][s.line]
+ return [[253,55],[227,132],[227,132],[221,209],post?[300,282]:[169,y],[164,400],[140,473],[216,548],[202,657],null,[169,y],[575,post?580:370],[610,post?488:482]][s.line]
+}
+function routePoints(a,b){
+ const points=[point(a)]
+ const via=(...coords)=>points.push(...coords)
+ const y=post?739:281
+ if(a.line===0)via([300,55],[300,120])
+ if(a.line===2)via([300,132],[300,209])
+ if(a.line===3)via([300,209],[300,post?282:281])
+ if(a.line===4)via([300,post?282:281],[300,400])
+ if(a.line===5)via([300,400],[300,473])
+ if(a.line===6)via([300,473],[300,548])
+ if(a.line===7)via([300,548])
+ if(b.line===8)via([300,657])
+ if([7,8].includes(a.line)&&[4,10].includes(b.line)){
+  if(a.line===7)via([518,548],[518,679])
+  else via([300,657])
+  via([300,679])
+  if(!post)via([70,679],[70,281])
+  else via([300,739])
+ }
+ if(a.line===10&&b.line===5)via([70,739],[70,315],[300,315],[300,400])
+ if(b.line===11)via([300,y],[655,y],[655,post?580:370])
+ if(b.line===12)via([655,post?580:370],[655,post?488:482])
+ points.push(point(b))
+ return points.filter((p,j)=>!j||p[0]!==points[j-1][0]||p[1]!==points[j-1][1])
+}
+function trail(points){
+ $('#trail').setAttribute('d','M'+points.map(p=>p.join(' ')).join('L'))
 }
 function walk(a,b){
- let path=[point(a)],dest=point(b)
- if([7,8].includes(a.line)&&[4,10].includes(b.line)){
-  if(a.line===7)path.push([539,570],[539,688],[300,688])
-  if(!post)path.push([70,688],[70,281])
- }
- if(a.line===10&&b.line===5)path.push([70,739],[70,315])
- if(b.line===11)path.push([655,post?739:281])
- path.push(dest)
+ const path=routePoints(a,b)
  const lengths=path.slice(1).map(([x,y],j)=>Math.hypot(x-path[j][0],y-path[j][1]))
  const total=lengths.reduce((a,b)=>a+b,0),start=performance.now()
  function move(now){
@@ -182,13 +218,14 @@ function walk(a,b){
   while(j<lengths.length-1&&dist>lengths[j])dist-=lengths[j++]
   let f=dist/(lengths[j]||1)
   const [x,y]=path[j].map((v,i)=>v+(path[j+1][i]-v)*f)
-  $('#actor').setAttribute('transform','translate('+x+' '+(y-4*Math.abs(Math.sin(t*16)))+')')
+  trail([...path.slice(0,j+1),[x,y]])
+  $('#actor').setAttribute('transform','translate('+x+' '+(y-3*Math.abs(Math.sin(t*24)))+') scale(.86 1.07)')
   if(t<1)frame=requestAnimationFrame(move)
   else place(b)
  }
- if(total)frame=requestAnimationFrame(move)
+ if(total){place(a);trail([point(a)]);frame=requestAnimationFrame(move)}
 }
-function place(s){$('#actor').setAttribute('transform','translate('+point(s).join(' ')+')')}
+function place(s){$('#actor').setAttribute('transform','translate('+point(s).join(' ')+') scale(.86 1.07)')}
 function stop(){
  clearTimeout(timer);timer=null;$('#play').textContent='▶ Executar'
 }
@@ -198,7 +235,7 @@ function draw(animate=false){
  $('#score').textContent=s.line<3?'—':String(s.p).padStart(2,'0')
  $('#objects').innerHTML=Array.from({length:s.line<2?0:s.b},(_,i)=>`<use href="#ball" transform="translate(${i%4*13-19} ${-22-Math.floor(i/4)*12}) scale(.69)"/>`).join('')
  $('#tag').textContent=s.line<2?'—':'int '+s.b
- $('#barrier').setAttribute('transform','translate(494 330) rotate('+(s.open?70:0)+')')
+ $('#barrier').setAttribute('transform','translate(358 349) rotate('+(s.open?84:0)+')')
  $('#speech').textContent=s.text
  $('#scrub').value=pos
  $('#step').textContent='Etapa '+(pos+1)+' / '+data.states.length
@@ -216,6 +253,7 @@ function draw(animate=false){
  const id=s.line===2?1:s.line===10?4:s.line===4&&post?3:s.line
  $('#node'+id).style.filter='drop-shadow(0px 0px 7px #fff94c)'
  place(s)
+ trail(pos?routePoints(data.states[pos-1],s):[point(s)])
  if(animate&&pos&&!matchMedia('(prefers-reduced-motion: reduce)').matches)walk(data.states[pos-1],s)
  $('#history').innerHTML='<table><tr><th>Etapa</th><th>Passagens</th><th>Bolas</th><th>Coletar</th></tr>'+data.states.slice(0,pos+1).map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+(r.line>=3?r.p:'—')+'</td><td>'+(r.line>=2?r.b:'—')+'</td><td>'+(r.c??'—')+'</td></tr>').join('')+'</table>'
  if(end)stop()
@@ -243,6 +281,10 @@ $('#play').onclick=()=>{
  $('#play').textContent='Ⅱ Pausar'
  function step(){pos++;draw(true);if(pos<data.states.length-1)timer=setTimeout(step,+$('#speed').value)}
  timer=setTimeout(step,300)
+}
+$('#view').onclick=()=>{
+ const flat=$('#floor').classList.toggle('flat')
+ $('#view').textContent=flat?'Vista em perspectiva':'Vista de cima'
 }
 $('#focusField').onclick=()=>{
  const wide=$('main').classList.toggle('wide')

@@ -16,7 +16,7 @@ button,select,summary{cursor:pointer}button:hover{border-color:#6442cd}button:di
 main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:15px;margin-top:15px}
 section,details{padding:16px;border:1px solid #dce4ef;border-radius:18px;background:white;min-width:0}
 details{margin-top:14px}summary{font-weight:700}
-svg{display:block;width:100%;max-height:73vh;border-radius:12px;background:#145b4c}
+svg{display:block;width:100%;max-height:86vh;border-radius:12px;background:#145b4c}
 #field{padding:10px}
 #speech{padding:10px 6px 0;min-height:60px;font-weight:600}
 #scrub{width:98%;margin:10px 1%}
@@ -34,7 +34,7 @@ output{display:block;font-weight:650;color:#3c529c;margin-top:8px}
 @media(max-width:950px){main{grid-template-columns:1fr}button,select{font-size:14px;padding:8px}#field{padding:6px}#speech{font-size:15px}#settings{gap:6px}#code{font-size:14px}}
 main.wide{grid-template-columns:1fr}main.wide svg{max-height:none;min-width:650px}main.wide #field{overflow:auto}#field{display:flex;flex-direction:column;justify-content:center}#field .row{justify-content:center}#speech{margin-bottom:12px;background:#fff1bc;border-radius:10px;padding:12px} @media(max-width:950px){#speech{margin-top:0}} 
 #floor{background:linear-gradient(#16384a,#1a4651);border-radius:14px;overflow:hidden;container-type:inline-size}
-#floor svg{background:transparent;transform:perspective(220cqw) rotateX(26deg) scale(.91);transform-origin:center 54%;filter:drop-shadow(0 12px 0 #0b493c);border-radius:0}
+#floor svg{background:transparent;transform:perspective(220cqw) rotateX(26deg) scale(.96);transform-origin:center 54%;filter:drop-shadow(0 12px 0 #0b493c);border-radius:0}
 #floor.flat svg{transform:none;filter:none}
 #field{justify-content:flex-start}
 #floor.flat{background:#18795e}
@@ -137,7 +137,7 @@ function circuit(mode,limit,initial,rule){
   if(c){b++;add(8,3,'bolas++ mudou o valor de '+(b-1)+' para '+b+'. O tipo continua int.')}
  }while(!post||check())
  add(11,4,'Saída do programa: '+p+' '+b+'. Primeiro as passagens, depois as bolas.')
- add(12,4,'Fim. O programa terminou com '+p+' passagens e '+b+' bolas.')
+ add(12,4,'Fim. O programa terminou com '+p+(p===1?' passagem e ':' passagens e ')+b+(b===1?' bola.':' bolas.'))
  const source=['import java.util.Scanner;', 'public class Quadra {','  public static void main(String[] args) {','    Scanner entrada = new Scanner(System.in);',...code.map(s=>'    '+s),'  }','}'].join('\n')
  return {states,code,source}
 }
@@ -159,7 +159,7 @@ function diagram(){
  const expr=['true','passagens % 2 = 0','passagens % 2 ≠ 0'][$('#rule').selectedIndex]
  $('#diagram').innerHTML=[
  arrow('M300 64V93'),arrow('M300 142V174'),arrow(post?'M300 217V314':'M300 217V232'),
- ...(post?[arrow('M124 739H70V315H300V367'),tag(107,713,'Sim')]:[arrow('M300 330V367'),tag(342,348,'Sim')]),
+ ...(post?[arrow('M124 739H70V315H300V367'),tag(36,675,'Sim')]:[arrow('M300 330V367'),tag(206,348,'Sim')]),
  arrow('M300 409V439'),arrow('M300 481V504'),arrow('M300 592V622'),tag(345,605,'Sim'),
  arrow('M418 548H518V679H300'),tag(467,527,'Não'),
  arrow(post?'M300 664V690':'M300 664V679H70V281H124'),
@@ -235,7 +235,8 @@ function draw(animate=false){
  $('#score').textContent=s.line<3?'—':String(s.p).padStart(2,'0')
  $('#objects').innerHTML=Array.from({length:s.line<2?0:s.b},(_,i)=>`<use href="#ball" transform="translate(${i%4*13-19} ${-22-Math.floor(i/4)*12}) scale(.69)"/>`).join('')
  $('#tag').textContent=s.line<2?'—':'int '+s.b
- $('#barrier').setAttribute('transform','translate(358 349) rotate('+(s.open?84:0)+')')
+ $('#barrier').style.opacity=s.open?'.45':'1'
+ $('#barrier').setAttribute('transform','translate(358 349) rotate('+(s.open?78:0)+')')
  $('#speech').textContent=s.text
  $('#scrub').value=pos
  $('#step').textContent='Etapa '+(pos+1)+' / '+data.states.length

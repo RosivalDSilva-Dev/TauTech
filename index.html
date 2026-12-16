@@ -89,9 +89,9 @@ header a{text-decoration:none;color:inherit}
 <div class="hero"><div><div class=k>BitLab &nbsp; / &nbsp; Em destaque</div>
 <h1>Por que 7 + 1 vira 1000?</h1><p>Gire a manivela e siga o movimento de cada alavanca. Descubra como quatro peças conseguem contar até quinze.</p>
 <a class=cta href="#contador">Girar a manivela →</a></div><div id=preview aria-hidden=true></div></div>
-<h2>Escolha um laboratório</h2>
+<h2>Escolha um laboratório · 10 disponíveis</h2>
 <div id=catalog></div>
-<section id=planned hidden tabindex=-1></section>
+
 <details><summary>Sobre o TauTech</summary><p>Quero tornar visível o que acontece dentro do computador. Comece com uma previsão, mova uma peça e tente explicar o que mudou. Depois, confira a teoria e teste a ideia em outra situação.</p>Rosival Donizeti · Projeto educacional independente</details>
 </div>
 <div id=machine hidden>
@@ -420,16 +420,17 @@ for(let i=1;i<=4;i++){
 const labs=[
  ['01','BitLab','Descubra como bits representam números, letras e cores.'],
  ['↻','LoopLab','Entre na quadra de Java ou opere a ponte rolante.'],
- ['{ }','Fábrica de Objetos','Explore instâncias, métodos e referências.'],
+ ['{ }','Fábrica de Objetos','Faça duas chaves apontarem para o mesmo robô.'],
  ['</>','WebLab','Veja como o navegador constrói uma página.'],
  ['CPU','CoreLab','Observe tarefas disputando tempo de processador.'],
  ['SQL','DataLab','Acompanhe consultas que relacionam tabelas.'],
- ['⊕','CircuitLab','Ligue portas lógicas para construir um somador.'],
+ ['⊕','CircuitLab','Acompanhe sinais nas portas de um somador.'],
  ['⇄','NetLab','Siga uma mensagem pela rede.'],
  ['[ ]','StructLab','Compare buscas em estruturas de dados.'],
- ['Σ','NeuronLab','Acompanhe os ajustes de um modelo de aprendizado.']
+ ['Σ','NeuronLab','Treine um neurônio linear e compare os erros.']
 ]
-$('#catalog').innerHTML=labs.map(([icon,name,desc],i)=>`<a class="tile" href="${i===1?'looplab.html':i?'#plano-'+i:'#bitlab'}"><span class="symbol">${icon}</span><strong>${name}</strong><span>${desc}</span><b>${i===1?'Abrir 6 simulações →':i?'Em planejamento · Ver proposta':'Abrir 9 simulações →'}</b></a>`).join('')
+const links=['#bitlab','looplab.html',...['fabrica','web','core','dados','circuitos','rede','estruturas','neuron'].map(key=>'labs.html#'+key)]
+$('#catalog').innerHTML=labs.map(([icon,name,desc],i)=>`<a class="tile" href="${links[i]}"><span class="symbol">${icon}</span><strong>${name}</strong><span>${desc}</span><b>${i===0?'Abrir 9 simulações':i===1?'Abrir 6 simulações':'Abrir simulação'} →</b></a>`).join('')
 function route(){
  const hash=location.hash.slice(1)
  const machine=hash==='contador',lab=['bitlab','logica'].includes(hash)
@@ -439,14 +440,8 @@ function route(){
  $('header small').textContent=machine||lab?'BitLab / Simulações':'Laboratórios de computação'
  document.title=machine?'Contador binário • TauTech':lab?'BitLab • TauTech':'TauTech • Laboratórios de computação'
  resetMachine(7)
- $('#planned').hidden=true
- if(lab)go(hash==='logica'?2:0)
- if(/^plano-[1-9]$/.test(hash)){
-  const [,name,desc]=labs[+hash.slice(-1)]
-  $('#planned').hidden=false
-  $('#planned').innerHTML='<h2>'+name+' · Em planejamento</h2><p>'+desc+'</p>Esta simulação está prevista para uma próxima etapa. <a href="#bitlab">Explorar o BitLab</a>'
-  $('#planned').focus()
- }else window.scrollTo(0,0)
+ if(/^plano-[1-9]$/.test(hash))location.replace(links[+hash.slice(-1)])
+ else window.scrollTo(0,0)
 }
 window.addEventListener('hashchange',route)
 route()

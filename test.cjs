@@ -19,3 +19,17 @@ for(const n of [-0,0,1,-5,0.1,2**-149,1e40,16777217]){
  assert.equal(value,(-1)**s*(e===255?Infinity:e===0?f*2**-149:(1+f/2**23)*2**(e-127)))
 }
 console.log('BitLab OK')
+const advance=new Function(js.slice(js.indexOf('function advance('),js.indexOf('function model('))+';return advance')()
+for(let i=0;i<16;i++){
+ let n=i,k=0,history=[n]
+ do{
+  const step=advance(n,k)
+  n=step.n
+  k=step.next
+  history.push(n)
+  assert.equal(n+(k===null?0:2**k),i+1)
+ }while(k!==null&&k<4)
+ assert.equal(n,(i+1)%16)
+ if(i===7)assert.deepEqual(history,[7,6,4,0,8])
+}
+console.log('Contador OK')

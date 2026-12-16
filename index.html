@@ -204,7 +204,7 @@ function go(i){
  progress()
  const [name,title,intro,why,example,deep,q,answer,hint]=aulas[i]
  $('#level').textContent=(i<3?'Fundamentos':i<7?'Aplicação':'Avançado')+' / 0'+(i+1)+' • '+name
- for(const [selector,value] of Object.entries({'h1':title,'#intro':intro,'#why':why,'#example':example,'#deep':deep,'#question':q,'#hint':hint,'#feedback':''}))$(selector).textContent=value
+ for(const [selector,value] of Object.entries({'article h1':title,'#intro':intro,'#why':why,'#example':example,'#deep':deep,'#question':q,'#hint':hint,'#feedback':''}))$(selector).textContent=value
  document.querySelectorAll('article details').forEach(d=>d.open=false)
  $('form').reset()
  $('form').onsubmit=event=>{
